@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Yerel aga ozel QR (IP degisebilir)
+yerel-ag-qr.png
