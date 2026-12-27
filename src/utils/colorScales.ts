@@ -18,54 +18,53 @@ export interface MetricMeta {
 export const METRIC_META: Record<MetricKey, MetricMeta> = {
   soilMoisture: {
     key: 'soilMoisture',
-    titleTr: 'Toprak Nemi Anomalisi (Tarımsal Kuraklık)',
+    titleTr: 'Toprak Nemi Değişimi',
     shortTitleTr: 'Toprak Nemi',
-    unitTr: '% değişim',
-    sourceBadgeTr: 'IPCC AR6 WGI · CMIP6 Kök Bölgesi Medyanı',
+    unitTr: '%',
+    sourceBadgeTr: 'Kaynak: IPCC AR6 İklim Atlası',
     descriptionTr:
-      '1850–1900 sanayi öncesi döneme kıyasla kök bölgesindeki yıllık toprak nemi yüzdesel değişimi. Negatif değerler (toprak/kehribar tonları) tarımsal ve ekolojik kuraklığın şiddetlenmesini gösterir.',
+      'Bitki köklerinin bulunduğu topraktaki su kaybını gösterir. Koyu kırmızı ve kahve tonlar tarımsal kuraklığın sertleştiğini ifade eder.',
     bins: [
-      { label: '≤ -20%', color: '#5c1f0c' },
-      { label: '-15%', color: '#8f3916' },
-      { label: '-10%', color: '#bf6526' },
-      { label: '-5%', color: '#dca15d' },
-      { label: '0%', color: '#d7d1c3' },
-      { label: '+2%', color: '#7fa8a1' },
-      { label: '≥ +4%', color: '#39736d' },
+      { label: '-20% Çok Kurak', color: '#7a160c' },
+      { label: '-15%', color: '#b52b18' },
+      { label: '-10%', color: '#d96528' },
+      { label: '-5%', color: '#e6a95c' },
+      { label: '0% Değişim Yok', color: '#e8e5dc' },
+      { label: '+3% Daha Nemli', color: '#4d928b' },
     ],
   },
   cdd: {
     key: 'cdd',
-    titleTr: 'Ardışık Kurak Günler (CDD Anomalisi)',
-    shortTitleTr: 'Ardışık Kurak Gün',
-    unitTr: 'gün/yıl fark',
-    sourceBadgeTr: 'IPCC AR6 Interactive Atlas · CDD (<1 mm)',
+    titleTr: 'Kesintisiz Kurak Gün Artışı',
+    shortTitleTr: 'Kurak Gün Sayısı',
+    unitTr: 'gün',
+    sourceBadgeTr: 'Kaynak: IPCC AR6 (Ardışık Kurak Günler)',
     descriptionTr:
-      'Günlük yağışın 1 mm altında kaldığı en uzun kesintisiz dönemin sanayi öncesine göre kaç gün uzadığını gösterir. Uzayan yağışsız seriler yangın ve baraj buharlaşma riskini katlar.',
+      'Yıl içinde hiç yağmur yağmayan en uzun serinin kaç gün uzadığını gösterir. Uzayan kurak seriler barajları kurutur ve yangın riskini büyütür.',
     bins: [
-      { label: '≤ 0 gün', color: '#8ea49e' },
-      { label: '+5 gün', color: '#d8c596' },
-      { label: '+10 gün', color: '#dfa458' },
-      { label: '+18 gün', color: '#cc702b' },
-      { label: '+26 gün', color: '#a83c1b' },
-      { label: '≥ +35 gün', color: '#64130f' },
+      { label: '0 gün', color: '#cfd8d7' },
+      { label: '+5 gün', color: '#ebd29c' },
+      { label: '+12 gün', color: '#e59e4c' },
+      { label: '+20 gün', color: '#d15a24' },
+      { label: '+28 gün', color: '#a82416' },
+      { label: '+35 gün üzeri', color: '#5e0e0a' },
     ],
   },
   waterStress: {
     key: 'waterStress',
-    titleTr: 'Su Stresi Endeksi (Çekim / Yenilenebilir Arz)',
+    titleTr: 'Su Stresi (Tüketim / Mevcut Su)',
     shortTitleTr: 'Su Stresi',
-    unitTr: '% çekim oranı',
-    sourceBadgeTr: 'WRI Aqueduct 4.0 + İklim Akış Projeksiyonu',
+    unitTr: '%',
+    sourceBadgeTr: 'Kaynak: WRI Aqueduct & İklim Projeksiyonu',
     descriptionTr:
-      'Tarım, sanayi ve kentlerin yıllık toplam su çekiminin yenilenebilir yüzey ve yeraltı suyu arzına oranı. %40 üzeri "Yüksek", %80 üzeri "Son Derece Yüksek" su stresidir; %100 üzeri fosil akifer tükenmesini ifade eder.',
+      'Şehirlerin ve tarımın kullandığı suyun yıllık doğal su kaynağına oranı. %40 üzeri yüksek risk, %100 üzeri yeraltı sularının tükenmesidir.',
     bins: [
-      { label: '< %15 Düşük', color: '#cfc8b0' },
-      { label: '%15–30 Orta-Düşük', color: '#dec07c' },
-      { label: '%30–50 Orta-Yüksek', color: '#da9244' },
-      { label: '%50–80 Yüksek', color: '#ba4e22' },
-      { label: '%80–100 Çok Yüksek', color: '#872215' },
-      { label: '> %100 Akifer Aşımı', color: '#4f0c0c' },
+      { label: '<%15 Düşük', color: '#e6e3d8' },
+      { label: '%15–30 Orta', color: '#ebd08d' },
+      { label: '%30–50 Riskli', color: '#e29342' },
+      { label: '%50–80 Yüksek', color: '#c8471f' },
+      { label: '%80–100 Kritik', color: '#8f1b12' },
+      { label: '>%100 Tükenme', color: '#4d0a08' },
     ],
   },
 };
@@ -100,33 +99,32 @@ function interpolateStops(value: number, stops: [number, string][]): string {
 }
 
 const SOIL_STOPS: [number, string][] = [
-  [-26, '#4b1607'],
-  [-20, '#68230e'],
-  [-14, '#9a3e17'],
-  [-9, '#c66c28'],
-  [-4, '#dfa863'],
-  [0, '#d7d1c3'],
-  [2.5, '#7ca69f'],
-  [5, '#366f69'],
+  [-25, '#631008'],
+  [-18, '#a62415'],
+  [-12, '#d45a24'],
+  [-6, '#e6a455'],
+  [0, '#e8e5dc'],
+  [2.5, '#7cb3ac'],
+  [5, '#428881'],
 ];
 
 const CDD_STOPS: [number, string][] = [
-  [-2, '#7d9b95'],
-  [0, '#bfc4b4'],
-  [5, '#dbc693'],
-  [12, '#dfa152'],
-  [20, '#c86a28'],
-  [28, '#a43719'],
-  [40, '#5d110e'],
+  [-2, '#9ab8b3'],
+  [0, '#cfd8d7'],
+  [6, '#ebd29c'],
+  [13, '#e59e4c'],
+  [21, '#d15a24'],
+  [29, '#a82416'],
+  [40, '#5e0e0a'],
 ];
 
 const STRESS_STOPS: [number, string][] = [
-  [5, '#cfc9b4'],
-  [18, '#dfd097'],
-  [35, '#df9f50'],
-  [55, '#c66127'],
-  [80, '#932917'],
-  [105, '#520d0c'],
+  [5, '#e6e3d8'],
+  [20, '#ebd08d'],
+  [38, '#e29342'],
+  [58, '#c8471f'],
+  [82, '#8f1b12'],
+  [105, '#4d0a08'],
 ];
 
 export function getMetricColor(metric: MetricKey, value: number): string {
@@ -152,10 +150,10 @@ export function formatMetricValue(metric: MetricKey, value: number): string {
 }
 
 export function getStressCategoryTr(stressPercent: number): string {
-  if (stressPercent < 15) return 'Düşük Stres';
-  if (stressPercent < 30) return 'Düşük-Orta Stres';
-  if (stressPercent < 50) return 'Orta-Yüksek Stres';
-  if (stressPercent < 80) return 'Yüksek Su Stresi';
-  if (stressPercent <= 100) return 'Son Derece Yüksek';
-  return 'Kritik Akifer Tükenmesi';
+  if (stressPercent < 15) return 'Düşük';
+  if (stressPercent < 30) return 'Orta';
+  if (stressPercent < 50) return 'Riskli';
+  if (stressPercent < 80) return 'Yüksek Risk';
+  if (stressPercent <= 100) return 'Kritik Seviye';
+  return 'Yeraltı Suyu Tükeniyor';
 }

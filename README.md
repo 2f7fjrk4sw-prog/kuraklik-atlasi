@@ -1,32 +1,25 @@
-# React + TypeScript + Vite
+# Kuraklık Atlası
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+IPCC AR6 (CMIP6) bölgesel kuraklık projeksiyonlarını ve WRI Aqueduct su stresi verilerini etkileşimli 3B Dünya küresi ve üç mini oyun üzerinden sunan web uygulaması. Tasarım dili Massimo Vignelli'nin **Unigrid (Swiss / International Typographic Style)** sistemini temel alır.
 
-Currently, two official plugins are available:
+## İçerik
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. **3B Küre ve İklim Haritası:** 177 ülke üzerinde *Toprak Nemi Değişimi*, *Kesintisiz Kurak Gün Artışı (CDD)* ve *Su Stresi* katmanlarını `Bugün`, `+1.5°C`, `+2.0°C`, `+3.0°C` ve `+4.0°C` ısınma seviyelerinde karşılaştırma.
+2. **Mini Oyunlar:**
+   - **Barajı Kurtar:** 8 kurak yıl boyunca şebeke kayıp-kaçak, kaçak kuyu ve sulama kararlarıyla baraj doluluğu ile halk memnuniyetini dengede tutma oyunu.
+   - **İklim Dedektifi (+3.0°C Sınavı):** Bölgesel kuraklık şiddetini tahmin edip gerçek IPCC AR6 verisi ve diğer oyuncuların ortalamasıyla kıyaslama oyunu.
+   - **Küre Üzerinde Bul:** Kuraklık ipucu verilen ülkeyi 3B Dünya küresini çevirip tıklayarak bulma oyunu.
+3. **Huawei Cloud (`tr-west-1` İstanbul) Sunucusuz Mimari:**
+   - `huawei-cloud/obs/upload-obs-assets.mjs` — Dünya TopoJSON harita verisini Huawei Cloud OBS kovasına yükleme betiği.
+   - `huawei-cloud/apig/apig-openapi.yaml` — Huawei Cloud API Gateway (APIG) OpenAPI şeması.
+   - `huawei-cloud/functiongraph/index.mjs` — Node.js 20 FunctionGraph sunucusuz API işleyicisi.
+   - `huawei-cloud/rds/schema.sql` — VPC içi RDS for PostgreSQL tablo ve topluluk ortalaması görünümü (`v_community_prediction_stats`).
 
-## React Compiler
+## Geliştirme
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Canlı Huawei Cloud servislerine bağlamak için `.env.example` dosyasını `.env` olarak kopyalayıp `VITE_HUAWEI_OBS_BASE_URL` ve `VITE_HUAWEI_APIG_BASE_URL` adreslerini tanımlamanız yeterlidir; boş bırakıldığında uygulama otomatik olarak yerel hibrit yedek modunda çalışır.

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CountryInspector } from './components/CountryInspector';
+import { GamesHub } from './components/GamesHub';
 import { Globe3D } from './components/Globe3D';
 import { HuaweiArchitectureView } from './components/HuaweiArchitectureView';
 import { HOTSPOT_PRESETS, WARMING_LEVELS, resolveCountryClimate } from './data/ipccRegions';
@@ -29,9 +30,7 @@ export function App() {
         if (!active) return;
         setCountries(items);
         const tr = items.find((c) => c.isoNumeric === '792');
-        if (tr) {
-          setSelectedCountry(tr.data);
-        }
+        if (tr) setSelectedCountry(tr.data);
       })
       .finally(() => {
         if (active) setLoadingGeo(false);
@@ -41,7 +40,6 @@ export function App() {
     };
   }, []);
 
-  // Isınma senaryoları otomatik oynatıcı
   useEffect(() => {
     if (!autoPlayWarming) return;
     const order: WarmingLevel[] = ['baseline', '1.5', '2.0', '3.0', '4.0'];
@@ -60,9 +58,7 @@ export function App() {
 
   const handleSelectHotspot = (isoNumeric: string, coords: [number, number]) => {
     const found = countries.find((c) => c.isoNumeric === isoNumeric);
-    if (found) {
-      setSelectedCountry(found.data);
-    }
+    if (found) setSelectedCountry(found.data);
     setFocusCoords([coords[0], coords[1]]);
   };
 
@@ -75,59 +71,54 @@ export function App() {
   };
 
   const activeMetricMeta = METRIC_META[metric];
-  const activeWarmingMeta = WARMING_LEVELS.find((w) => w.id === warmingLevel)!;
 
   return (
     <div className="app-shell">
-      <header className="masthead">
-        <div className="brand-group">
-          <h1 className="brand-title">Kuraklık Atlası</h1>
-          <span className="brand-sub">IPCC AR6 · CMIP6 &amp; WRI Su Stresi Gözlemevi</span>
+      {/* Vignelli Unigrid Kalın Siyah Üst Şerit */}
+      <header className="unigrid-topbar">
+        <div className="topbar-brand">
+          <h1>Kuraklık Atlası</h1>
+          <span>IPCC İklim Verileri ve Su Stresi Haritası</span>
         </div>
 
-        <nav className="top-nav" aria-label="Ana bölümler">
+        <nav className="topbar-nav" aria-label="Ana menü">
           <button
             type="button"
-            className={`nav-tab ${activeTab === 'atlas' ? 'is-active' : ''}`}
+            className={`topbar-link ${activeTab === 'atlas' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('atlas')}
           >
-            <span className="tab-num">01</span> 3B Küre &amp; Harita
+            3B Harita
           </button>
           <button
             type="button"
-            className={`nav-tab ${activeTab === 'games' ? 'is-active' : ''}`}
+            className={`topbar-link ${activeTab === 'games' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('games')}
           >
-            <span className="tab-num">02</span> Saha Oyunları (3)
+            Mini Oyunlar
           </button>
           <button
             type="button"
-            className={`nav-tab ${activeTab === 'cloud' ? 'is-active' : ''}`}
+            className={`topbar-link ${activeTab === 'cloud' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('cloud')}
           >
-            <span className="tab-num">03</span> Huawei Cloud Mimari
+            Huawei Cloud Altyapısı
           </button>
         </nav>
-
-        <div className="cloud-status-badge" title="Huawei Cloud TR-Istanbul (tr-west-1) Servis Katmanı">
-          <span className="status-dot" />
-          <span>TR-WEST-1 · OBS + FunctionGraph</span>
-        </div>
       </header>
 
       {activeTab === 'atlas' && (
         <main className="atlas-workspace">
           <div className="atlas-viewport-col">
-            {/* Üst Kontrol Şeridi: Veri Katmanı + Küresel Isınma Eşiği + Hızlı Ülke Seçici */}
-            <div className="atlas-controls-bar">
-              <div className="control-cluster">
-                <span className="cluster-label">Gösterge</span>
-                <div className="segmented-group" role=" radiogroup" aria-label="İklim göstergesi seçimi">
+            {/* Yalın Kontrol Şeridi */}
+            <div className="unigrid-controls-bar">
+              <div className="control-group">
+                <span className="control-title">Veri:</span>
+                <div className="unigrid-btn-strip">
                   {(['soilMoisture', 'cdd', 'waterStress'] as MetricKey[]).map((key) => (
                     <button
                       key={key}
                       type="button"
-                      className={`seg-btn ${metric === key ? 'metric-active' : ''}`}
+                      className={`strip-btn ${metric === key ? 'is-active-black' : ''}`}
                       onClick={() => setMetric(key)}
                     >
                       {METRIC_META[key].shortTitleTr}
@@ -136,54 +127,52 @@ export function App() {
                 </div>
               </div>
 
-              <div className="control-cluster">
-                <span className="cluster-label">Küresel Isınma</span>
-                <div className="segmented-group" role="group" aria-label="Küresel ısınma seviyesi">
+              <div className="control-group">
+                <span className="control-title">Isınma:</span>
+                <div className="unigrid-btn-strip">
                   {WARMING_LEVELS.map((lvl) => (
                     <button
                       key={lvl.id}
                       type="button"
-                      className={`seg-btn ${warmingLevel === lvl.id ? 'is-active' : ''}`}
+                      className={`strip-btn ${warmingLevel === lvl.id ? 'is-active-red' : ''}`}
                       onClick={() => {
                         setAutoPlayWarming(false);
                         setWarmingLevel(lvl.id);
                       }}
                       title={lvl.periodNoteTr}
                     >
-                      {lvl.shortLabel}
+                      {lvl.id === 'baseline' ? 'Bugün' : lvl.shortLabel}
                     </button>
                   ))}
                 </div>
                 <button
                   type="button"
-                  className="play-btn"
+                  className="strip-action-btn"
                   onClick={() => setAutoPlayWarming((v) => !v)}
                 >
-                  {autoPlayWarming ? 'Durdur' : 'Senaryo Oynat'}
+                  {autoPlayWarming ? 'Durdur' : 'Oynat'}
                 </button>
               </div>
 
-              <div className="control-cluster">
+              <div className="control-group">
                 <select
                   aria-label="Ülke seçin"
                   value={selectedCountry.isoNumeric}
                   onChange={(e) => handleDropdownCountry(e.target.value)}
-                  className="play-btn"
+                  className="unigrid-select"
                 >
                   {sortedCountriesForSelect.map((item) => (
                     <option key={item.isoNumeric} value={item.isoNumeric}>
-                      {item.data.nameTr} ({item.data.region.code})
+                      {item.data.nameTr}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
 
-            {/* 3B Dünya Küresi */}
+            {/* Saf Beyaz Zemin Üzerinde Koyu Arduvaz 3B Dünya Küresi */}
             {loadingGeo ? (
-              <div className="games-staging-placeholder">
-                <span className="mono">Huawei Cloud OBS üzerinden Dünya TopoJSON yükleniyor...</span>
-              </div>
+              <div className="loading-box">Harita verileri yükleniyor...</div>
             ) : (
               <Globe3D
                 countries={countries}
@@ -195,34 +184,32 @@ export function App() {
               />
             )}
 
-            {/* Alt Lejant + 9 Kritik Kuraklık Havzası Uçuş Çubuğu */}
-            <div className="atlas-bottom-dock">
-              <div className="legend-row">
-                <div className="legend-title-group">
-                  <span className="legend-title">
-                    {activeMetricMeta.titleTr} — <em>{activeWarmingMeta.labelTr}</em>
-                  </span>
-                  <span className="legend-desc">{activeMetricMeta.descriptionTr}</span>
+            {/* Alt Renk Ölçeği ve Hızlı Bölge Geçişi */}
+            <div className="unigrid-bottom-bar">
+              <div className="legend-flex">
+                <div className="legend-copy">
+                  <strong>{activeMetricMeta.titleTr}</strong>
+                  <span>{activeMetricMeta.descriptionTr}</span>
                 </div>
-                <div className="legend-bins" aria-label="Renk ölçeği">
+
+                <div className="legend-scale">
                   {activeMetricMeta.bins.map((bin) => (
-                    <div key={bin.label} className="legend-bin">
-                      <div className="legend-swatch" style={{ backgroundColor: bin.color }} />
+                    <div key={bin.label} className="scale-item">
+                      <div className="scale-color" style={{ backgroundColor: bin.color }} />
                       <span>{bin.label}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="hotspots-row" aria-label="Kritik kuraklık odakları">
-                <span className="cluster-label">Odak Havzalar:</span>
+              <div className="quick-jump-row">
+                <span className="control-title">Hızlı Odak:</span>
                 {HOTSPOT_PRESETS.map((spot) => (
                   <button
                     key={spot.id}
                     type="button"
-                    className={`hotspot-chip ${selectedCountry.isoNumeric === spot.isoNumeric ? 'is-active' : ''}`}
+                    className={`jump-link ${selectedCountry.isoNumeric === spot.isoNumeric ? 'is-selected' : ''}`}
                     onClick={() => handleSelectHotspot(spot.isoNumeric, spot.coords)}
-                    title={spot.tagTr}
                   >
                     {spot.labelTr}
                   </button>
@@ -240,23 +227,12 @@ export function App() {
               setWarmingLevel(lvl);
             }}
             onSelectMetric={setMetric}
+            onJumpToGames={() => setActiveTab('games')}
           />
         </main>
       )}
 
-      {activeTab === 'games' && (
-        <main className="games-staging-placeholder">
-          <div className="staging-card">
-            <span className="section-eyebrow">AŞAMA 2 · ONAY BEKLİYOR</span>
-            <h2>Saha Oyunları Modülü Hazırlanıyor</h2>
-            <p>
-              Seçtiğin 3 oyun (<strong>İklim Dedektifi</strong>, <strong>Barajı Kurtar: Evet/Hayır Kartları</strong> ve{' '}
-              <strong>Küre Üzerinde Bul</strong>) bir sonraki adımda Huawei Cloud RDS skor servisine bağlanarak buraya
-              eklenecek.
-            </p>
-          </div>
-        </main>
-      )}
+      {activeTab === 'games' && <GamesHub countries={countries} />}
 
       {activeTab === 'cloud' && <HuaweiArchitectureView />}
     </div>
