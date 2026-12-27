@@ -1,0 +1,32 @@
+openapi: 3.0.1
+info:
+  title: Kuraklik Atlasi Huawei Cloud APIG Servisi
+  description: TR-Istanbul (tr-west-1) bolgesinde FunctionGraph ve RDS PostgreSQL onundeki API Gateway tanimi.
+  version: 1.0.0
+servers:
+  - url: https://{apig_instance}.apig.tr-west-1.huaweicloudapis.com/api/v1
+paths:
+  /health:
+    get:
+      summary: FunctionGraph ve OBS saglik kontrolu
+      responses:
+        '200':
+          description: Aktif servis bilgisi
+  /telemetry:
+    get:
+      summary: RDS PostgreSQL topluluk tahmin ortalamalari ve oyun skor tablosu
+      responses:
+        '200':
+          description: Topluluk istatistikleri
+  /predictions:
+    post:
+      summary: Iklim Dedektifi oyuncu tahminini RDS uzerine kaydeder
+      responses:
+        '201':
+          description: Kaydedildi ve guncel topluluk ortalamasi donuldu
+  /scores:
+    post:
+      summary: Mini oyun skorunu RDS uzerine kaydeder
+      responses:
+        '201':
+          description: Skor kaydedildi
