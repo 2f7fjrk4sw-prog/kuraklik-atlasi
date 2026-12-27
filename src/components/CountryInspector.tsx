@@ -1,6 +1,7 @@
 import { SIMPLE_SCENARIOS, UN_FORECAST_TIMELINE } from '../data/unDroughtReports';
 import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from '../types/climate';
-import { getPlainDroughtLabel, getStressCategoryTr } from '../utils/colorScales';
+import { isPastHorizon } from '../data/ipccRegions';
+import { formatTempDelta, getPlainDroughtLabel, getStressCategoryTr } from '../utils/colorScales';
 
 interface CountryInspectorProps {
   country: ResolvedCountryData;
@@ -41,7 +42,10 @@ export function CountryInspector({
       .replace(/CMIP5\s*\(?20\/20 model\)?\s*/gi, '')
       .replace(/CMIP5 modellerin(de|in tamamında|e göre)\s*/gi, '');
 
-  const summarySentence = country.countryNoteTr
+  const isPast = isPastHorizon(horizon);
+  const summarySentence = isPast
+    ? `${horizon} civarında bu bölge, 1986–2005 ortalamasına göre ${formatTempDelta(cmip5.tempDeltaC).toLocaleLowerCase('tr').replace('°c', '°C')}di. Yıllık yağmur: ${rainText.toLocaleLowerCase('tr')}. Rakamlar ölçüm değil, ${cmip5.modelCount} iklim modelinin geçmiş hesabıdır.`
+    : country.countryNoteTr
     ? cleanText(country.countryNoteTr)
     : cleanText(country.region.unFutureNoteTr);
 
@@ -51,7 +55,7 @@ export function CountryInspector({
 
       <div className="inspector-header">
         <div className="inspector-meta-line">
-          {milestone.yearLabel} · {scenMeta.labelTr}
+          {milestone.yearLabel} · {isPast ? 'Geçmiş' : scenMeta.labelTr}
         </div>
         <h2 className="country-title">{country.nameTr}</h2>
         <p className="region-subtitle">{droughtStatus.label}</p>
@@ -64,8 +68,8 @@ export function CountryInspector({
           className={`simple-fact-row ${metric === 'droughtBalance' ? 'is-selected' : ''}`}
           onClick={() => onSelectMetric('droughtBalance')}
         >
-          <span className="fact-name">Sıcaklık Artışı</span>
-          <strong className="fact-val">+{cmip5.tempDeltaC.toFixed(1)}°C daha sıcak</strong>
+          <span className="fact-name">{isPast ? 'Sıcaklık Farkı' : 'Sıcaklık Artışı'}</span>
+          <strong className="fact-val">{formatTempDelta(cmip5.tempDeltaC)}</strong>
         </button>
 
         <button
@@ -83,9 +87,10 @@ export function CountryInspector({
           type="button"
           className={`simple-fact-row ${metric === 'waterStress' ? 'is-selected' : ''}`}
           onClick={() => onSelectMetric('waterStress')}
+          disabled={isPast}
         >
           <span className="fact-name">Su Durumu</span>
-          <strong className={`fact-val ${waterStressPct >= 75 ? 'text-red' : ''}`}>
+          <strong className={`fact-val ${waterStressPct !== null && waterStressPct >= 75 ? 'text-red' : ''}`}>
             {getStressCategoryTr(waterStressPct)}
           </strong>
         </button>

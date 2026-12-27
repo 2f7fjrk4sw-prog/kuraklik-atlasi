@@ -21,7 +21,7 @@ function clampToViewport(x: number, y: number, w: number, h: number): Pos {
 
 export function ClimateNewsPopup() {
   const [index, setIndex] = useState(0);
-  const [minimized, setMinimized] = useState(false);
+  const [minimized, setMinimized] = useState(() => window.innerWidth <= 720);
   const [paused, setPaused] = useState(false);
   // null iken CSS'teki varsayılan konum (sol alt) kullanılır
   const [pos, setPos] = useState<Pos | null>(null);

@@ -4,7 +4,7 @@ import { Cmip5DroughtTable } from './components/Cmip5DroughtTable';
 import { CountryInspector } from './components/CountryInspector';
 import { GamesHub } from './components/GamesHub';
 import { Globe3D } from './components/Globe3D';
-import { HOTSPOT_PRESETS, resolveCountryClimate } from './data/ipccRegions';
+import { HOTSPOT_PRESETS, isPastHorizon, resolveCountryClimate } from './data/ipccRegions';
 import {
   HORIZON_ORDER,
   SIMPLE_SCENARIOS,
@@ -71,7 +71,10 @@ export function App() {
     setActiveTab('atlas');
   };
 
-  const activeMetricMeta = METRIC_META[metric];
+  const isPast = isPastHorizon(horizon);
+  // Geçmişe ait su kullanım kaydı yok; o yıllarda kuraklık haritası gösterilir
+  const shownMetric: MetricKey = isPast && metric === 'waterStress' ? 'droughtBalance' : metric;
+  const activeMetricMeta = METRIC_META[shownMetric];
   const activeMilestone = UN_FORECAST_TIMELINE[horizon];
 
   return (
@@ -79,7 +82,7 @@ export function App() {
       {/* Sade Siyah Üst Başlık */}
       <header className="unigrid-topbar">
         <div className="topbar-brand">
-          <h1>Kuraklık Atlası</h1>
+          <h1>İklim Atlası</h1>
           <span>Dünyanın Su Geleceği</span>
         </div>
 
@@ -146,9 +149,10 @@ export function App() {
                     <button
                       key={sc.id}
                       type="button"
-                      className={`strip-btn ${scenario === sc.id ? 'is-active-black' : ''}`}
+                      className={`strip-btn ${!isPast && scenario === sc.id ? 'is-active-black' : ''}`}
                       onClick={() => setScenario(sc.id)}
-                      title={sc.descTr}
+                      disabled={isPast}
+                      title={isPast ? 'Senaryolar yalnızca gelecek yıllar içindir' : sc.descTr}
                     >
                       {sc.labelTr}
                     </button>
@@ -163,8 +167,9 @@ export function App() {
                     <button
                       key={key}
                       type="button"
-                      className={`strip-btn ${metric === key ? 'is-active-black' : ''}`}
+                      className={`strip-btn ${shownMetric === key ? 'is-active-black' : ''}`}
                       onClick={() => setMetric(key)}
+                      disabled={isPast && key === 'waterStress'}
                     >
                       {METRIC_META[key].shortTitleTr}
                     </button>
@@ -189,7 +194,7 @@ export function App() {
               ) : (
                 <Globe3D
                   countries={countries}
-                  metric={metric}
+                  metric={shownMetric}
                   scenario={scenario}
                   horizon={horizon}
                   selectedIso={selectedCountry.isoNumeric}
@@ -258,7 +263,7 @@ export function App() {
 
           <CountryInspector
             country={selectedCountry}
-            metric={metric}
+            metric={shownMetric}
             scenario={scenario}
             horizon={horizon}
             onSelectMetric={setMetric}
@@ -282,7 +287,7 @@ export function App() {
 
       {activeTab === 'games' && <GamesHub countries={countries} />}
 
-      <ClimateNewsPopup />
+      {activeTab === 'atlas' && <ClimateNewsPopup />}
     </div>
   );
 }

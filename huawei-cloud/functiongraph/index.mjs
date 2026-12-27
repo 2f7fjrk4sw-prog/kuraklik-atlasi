@@ -1,5 +1,5 @@
 /**
- * Huawei Cloud FunctionGraph (Node.js 18/20) — Kuraklık Atlası Sunucusuz API İşleyicisi
+ * Huawei Cloud FunctionGraph (Node.js 18/20) — İklim Atlası Sunucusuz API İşleyicisi
  * Bölge: TR-Istanbul (tr-west-1)
  * Tetikleyici: Huawei Cloud API Gateway (APIG)
  * Bağlı Servisler:

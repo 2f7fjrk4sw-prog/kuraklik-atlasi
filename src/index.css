@@ -1704,3 +1704,53 @@ select {
     left: 10px;
   }
 }
+
+/* ==========================================================================
+   7. GEÇMİŞ YILLAR VE TELEFON DÜZENİ
+   ========================================================================== */
+
+.strip-btn:disabled,
+.simple-fact-row:disabled {
+  color: #767676;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1080px) {
+  /* Küre alanı sıkışıp altındaki butonların üstüne binmesin */
+  .atlas-workspace {
+    display: block;
+  }
+  .globe-area {
+    flex: none;
+    height: 440px;
+  }
+}
+
+@media (max-width: 720px) {
+  .unigrid-topbar {
+    flex-direction: column;
+    height: auto;
+    padding: 10px 16px 0;
+    gap: 6px;
+  }
+  .topbar-brand {
+    align-self: flex-start;
+  }
+  .topbar-link {
+    flex: 1;
+    padding: 8px 4px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .unigrid-controls-bar {
+    padding: 10px 16px;
+  }
+  .unigrid-btn-strip {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .news-popup-card,
+  .news-popup-minimized {
+    bottom: 12px;
+  }
+}

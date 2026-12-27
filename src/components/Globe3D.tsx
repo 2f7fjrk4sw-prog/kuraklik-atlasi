@@ -65,6 +65,7 @@ export function Globe3D({
   const [hoveredIso, setHoveredIso] = useState<string | null>(null);
   const hoveredIsoRef = useRef<string | null>(null);
   const [hoverInfo, setHoverInfo] = useState<HoverState | null>(null);
+  const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -79,7 +80,14 @@ export function Globe3D({
     camera.position.copy(lonLatToVector3(28, 34, GLOBE_RADIUS * 2.5));
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      // Cihazda WebGL yoksa yalnızca küre devre dışı kalır, sayfanın geri kalanı çalışır.
+      setWebglFailed(true);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -419,6 +427,14 @@ export function Globe3D({
     const v = getCountryMetricValue(c, metric, scenario, horizon);
     return formatMetricValue(metric, v);
   };
+
+  if (webglFailed) {
+    return (
+      <div className="loading-box">
+        Bu tarayıcı 3B haritayı gösteremiyor. Sayfayı Chrome veya Safari ile açmayı deneyin.
+      </div>
+    );
+  }
 
   return (
     <div className="globe-stage">

@@ -1,6 +1,6 @@
-# Kuraklık Atlası — Kullanılan Huawei Cloud Hizmetleri ve Mimari Özeti
+# İklim Atlası — Kullanılan Huawei Cloud Hizmetleri ve Mimari Özeti
 
-Bu doküman, **Kuraklık Atlası** projesinin arka planında kullanılan **Huawei Cloud (`TR-Istanbul / tr-west-1`)** servislerini, her bir servisin görevini ve projedeki karşılık gelen kod dosyalarını özetler. Son kullanıcı arayüzünde bulut altyapısı teknik detayları gösterilmez; tüm bağlantı katmanı arka planda çalışır.
+Bu doküman, **İklim Atlası** projesinin arka planında kullanılan **Huawei Cloud (`TR-Istanbul / tr-west-1`)** servislerini, her bir servisin görevini ve projedeki karşılık gelen kod dosyalarını özetler. Son kullanıcı arayüzünde bulut altyapısı teknik detayları gösterilmez; tüm bağlantı katmanı arka planda çalışır.
 
 ---
 

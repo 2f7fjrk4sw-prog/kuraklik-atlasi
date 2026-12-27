@@ -1,4 +1,4 @@
-# Kuraklık Atlası
+# İklim Atlası
 
 `IPCC-WG1/Atlas` deposundaki **20 CMIP5 küresel iklim modelinin** (`CMIP5_pr_land` & `CMIP5_tas_land`) bölgesel medyanlarını ve **Birleşmiş Milletler (UNCCD *Drought in Numbers*, UN-Water, UNICEF, FAO)** 2030–2085 kuraklık gelecek tahmin raporlarını etkileşimli 3B Dünya küresi, bölgesel kuraklık tablosu ve üç mini oyun üzerinden sunan web uygulaması. Tasarım dili Massimo Vignelli'nin **Unigrid (Swiss / International Typographic Style)** sistemini temel alır.
 

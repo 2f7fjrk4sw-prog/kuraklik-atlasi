@@ -2,6 +2,8 @@ import {
   CMIP5_REGIONS_DATA,
   type Cmip5HorizonPoint,
   type ForecastHorizon,
+  type FutureHorizon,
+  type PastHorizon,
   type RcpScenario,
 } from './cmip5AtlasGenerated';
 import type {
@@ -20,7 +22,7 @@ function getBaseTas(col: string): number {
 }
 
 // BM Dünya Su Gelişim Raporu (UN-Water) nüfus ve talep kaynaklı su stresi büyüme çarpanı
-const UN_DEMAND_GROWTH: Record<ForecastHorizon, number> = {
+const UN_DEMAND_GROWTH: Record<FutureHorizon, number> = {
   '2025': 1.04,
   '2030': 1.11,
   '2040': 1.19,
@@ -28,11 +30,17 @@ const UN_DEMAND_GROWTH: Record<ForecastHorizon, number> = {
   '2085': 1.34,
 };
 
+export function isPastHorizon(horizon: ForecastHorizon): horizon is PastHorizon {
+  return horizon === '1900' || horizon === '1950' || horizon === '1975';
+}
+
+/** Geçmiş yıllar için su kullanım kaydı olmadığından null döner. */
 export function computeFutureWaterStress(
   baseStress: number,
   cmip5Point: Cmip5HorizonPoint,
   horizon: ForecastHorizon
-): number {
+): number | null {
+  if (isPastHorizon(horizon)) return null;
   // Kuraklık su dengesi azaldıkça (negatif droughtBalancePct) yenilenebilir arz daralır
   const supplyFactor = Math.max(0.45, 1 + cmip5Point.droughtBalancePct / 100);
   const demandFactor = UN_DEMAND_GROWTH[horizon];
@@ -45,7 +53,7 @@ export function getRegionCmip5Point(
   horizon: ForecastHorizon
 ): Cmip5HorizonPoint {
   const reg = CMIP5_REGIONS_DATA[cmip5Col] ?? CMIP5_REGIONS_DATA.MED;
-  return reg.scenarios[scenario][horizon];
+  return isPastHorizon(horizon) ? reg.past[horizon] : reg.scenarios[scenario][horizon];
 }
 
 export const IPCC_REGIONS: Record<string, IpccRegionProfile> = {

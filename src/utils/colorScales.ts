@@ -125,7 +125,7 @@ export function getCountryMetricValue(
     case 'precipChange':
       return pt.cmip5.precipChangePct;
     case 'waterStress':
-      return pt.waterStressPct;
+      return pt.waterStressPct ?? NaN;
   }
 }
 
@@ -148,7 +148,7 @@ export function getPlainDroughtLabel(droughtBalancePct: number): {
   if (droughtBalancePct <= -11) return { label: 'Yüksek Kuraklık', tone: 'high' };
   if (droughtBalancePct <= -4) return { label: 'Hafif – Orta Kuraklık', tone: 'mid' };
   if (droughtBalancePct < 2) return { label: 'Dengeli', tone: 'low' };
-  return { label: 'Nem Artışı', tone: 'low' };
+  return { label: 'Daha Nemli', tone: 'low' };
 }
 
 export function formatMetricValue(metric: MetricKey, value: number): string {
@@ -165,7 +165,15 @@ export function formatMetricValue(metric: MetricKey, value: number): string {
   }
 }
 
-export function getStressCategoryTr(stressPercent: number): string {
+/** 1986-2005 ortalamasına göre sıcaklık farkı */
+export function formatTempDelta(deltaC: number): string {
+  const abs = Math.abs(deltaC).toFixed(1).replace('.', ',');
+  if (abs === '0,0') return 'Aynı sıcaklık';
+  return deltaC < 0 ? `${abs}°C daha serin` : `+${abs}°C daha sıcak`;
+}
+
+export function getStressCategoryTr(stressPercent: number | null): string {
+  if (stressPercent === null) return 'Kayıt yok';
   if (stressPercent < 20) return 'Su Rahat';
   if (stressPercent < 40) return 'Orta Sıkıntı';
   if (stressPercent < 75) return 'Yüksek Su Sıkıntısı';

@@ -1,4 +1,4 @@
-# Kuraklık Atlası — Model Devir ve Geliştirme Rehberi (`DEVAM_REHBERI.md`)
+# İklim Atlası — Model Devir ve Geliştirme Rehberi (`DEVAM_REHBERI.md`)
 
 Herhangi bir anda sohbet bağlamı dolarsa veya farklı bir yapay zekâ modeline geçilirse, yeni modelin bu dosyayı okuması projeyi **aynı görsel çizgide, aynı sadelikte ve hiçbir veriyi bozmadan** sürdürmesi için yeterlidir.
 

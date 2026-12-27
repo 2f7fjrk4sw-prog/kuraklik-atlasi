@@ -3,6 +3,7 @@ import {
   computeFutureWaterStress,
   getRegionCmip5Point,
   IPCC_REGIONS,
+  isPastHorizon,
 } from '../data/ipccRegions';
 import {
   HORIZON_ORDER,
@@ -10,7 +11,7 @@ import {
   UN_FORECAST_TIMELINE,
 } from '../data/unDroughtReports';
 import type { ForecastHorizon, RcpScenario } from '../types/climate';
-import { getPlainDroughtLabel, getStressCategoryTr } from '../utils/colorScales';
+import { formatTempDelta, getPlainDroughtLabel, getStressCategoryTr } from '../utils/colorScales';
 
 interface Cmip5DroughtTableProps {
   scenario: RcpScenario;
@@ -28,6 +29,7 @@ export function Cmip5DroughtTable({
   onFocusRegionOnGlobe,
 }: Cmip5DroughtTableProps) {
   const [onlyRisky, setOnlyRisky] = useState(false);
+  const isPast = isPastHorizon(horizon);
   const milestone = UN_FORECAST_TIMELINE[horizon];
 
   const rows = useMemo(() => {
@@ -41,7 +43,7 @@ export function Cmip5DroughtTable({
       .sort((a, b) => a.pt.droughtBalancePct - b.pt.droughtBalancePct);
 
     if (onlyRisky) {
-      return list.filter((r) => r.pt.droughtBalancePct <= -6 || r.futureStress >= 60);
+      return list.filter((r) => r.pt.droughtBalancePct <= -6 || (r.futureStress ?? 0) >= 60);
     }
     return list;
   }, [scenario, horizon, onlyRisky]);
@@ -86,8 +88,9 @@ export function Cmip5DroughtTable({
                 <button
                   key={sc.id}
                   type="button"
-                  className={`strip-btn ${scenario === sc.id ? 'is-active-black' : ''}`}
+                  className={`strip-btn ${!isPast && scenario === sc.id ? 'is-active-black' : ''}`}
                   onClick={() => onChangeScenario(sc.id)}
+                  disabled={isPast}
                 >
                   {sc.labelTr}
                 </button>
@@ -140,7 +143,7 @@ export function Cmip5DroughtTable({
                     </div>
                   </td>
                   <td>
-                    <strong>+{pt.tempDeltaC.toFixed(1)}°C</strong> ·{' '}
+                    <strong>{formatTempDelta(pt.tempDeltaC)}</strong> ·{' '}
                     <span className={pt.precipChangePct < -3 ? 'text-red' : ''}>
                       {formatRainSimple(pt.precipChangePct)}
                     </span>

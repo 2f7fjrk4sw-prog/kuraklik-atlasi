@@ -50,6 +50,13 @@ const HORIZONS = {
   '2085': [2071, 2100],
 };
 
+// Geçmiş dönemler: aynı modellerin historical deneyi (ölçüm değil, model hesabı)
+const PAST_HORIZONS = {
+  '1900': [1891, 1910],
+  '1950': [1941, 1960],
+  '1975': [1966, 1985],
+};
+
 // Sitede kullandığımız IPCC-WGI v4 kara referans bölgeleri (+ world)
 const TARGET_REGIONS = [
   'MED',
@@ -107,7 +114,7 @@ function parseAtlasCsv(text) {
     const parts = line.split(',');
     const dateStr = parts[0].replace(/^"|"$/g, '');
     const year = Number(dateStr.slice(0, 4));
-    if (!Number.isFinite(year) || year < 1986 || year > 2100) continue;
+    if (!Number.isFinite(year) || year < 1891 || year > 2100) continue;
 
     let yBucket = yearly.get(year);
     if (!yBucket) {
@@ -231,43 +238,51 @@ for (const reg of TARGET_REGIONS) {
   const basePrecipMmYear = Math.round(basePrecipMmDay * 365.25);
   const baseTempC = Number(median(baseTasArr).toFixed(2));
 
+  const computePoint = (exp, y0, y1) => {
+    const prPctList = [];
+    const tasDeltaList = [];
+    const waterBalPctList = [];
+    let dryingModels = 0;
+
+    for (const m of modelData) {
+      const bp = windowMean(m.prByExp.historical, reg, 1986, 2005);
+      const bt = windowMean(m.tasByExp.historical, reg, 1986, 2005);
+      const fp = windowMean(m.prByExp[exp], reg, y0, y1);
+      const ft = windowMean(m.tasByExp[exp], reg, y0, y1);
+
+      if (bp === null || bt === null || fp === null || ft === null || bp <= 0.001) continue;
+
+      const prPct = ((fp - bp) / bp) * 100;
+      const petRatio = petRatioFromTemp(bt, ft);
+      const wbPct = ((fp / bp) / petRatio - 1) * 100;
+
+      prPctList.push(prPct);
+      tasDeltaList.push(ft - bt);
+      waterBalPctList.push(wbPct);
+      if (wbPct < -1.0) dryingModels += 1;
+    }
+
+    return {
+      precipChangePct: Number(median(prPctList).toFixed(1)),
+      tempDeltaC: Number(median(tasDeltaList).toFixed(2)),
+      droughtBalancePct: Number(median(waterBalPctList).toFixed(1)),
+      dryingAgreementCount: dryingModels,
+      modelCount: waterBalPctList.length,
+    };
+  };
+
+  const pastOut = {};
+  for (const [hKey, [y0, y1]] of Object.entries(PAST_HORIZONS)) {
+    pastOut[hKey] = computePoint('historical', y0, y1);
+  }
+
   const scenariosOut = {};
 
   for (const scen of SCENARIOS) {
     scenariosOut[scen] = {};
 
     for (const [hKey, [y0, y1]] of Object.entries(HORIZONS)) {
-      const prPctList = [];
-      const tasDeltaList = [];
-      const waterBalPctList = [];
-      let dryingModels = 0;
-
-      for (const m of modelData) {
-        const bp = windowMean(m.prByExp.historical, reg, 1986, 2005);
-        const bt = windowMean(m.tasByExp.historical, reg, 1986, 2005);
-        const fp = windowMean(m.prByExp[scen], reg, y0, y1);
-        const ft = windowMean(m.tasByExp[scen], reg, y0, y1);
-
-        if (bp === null || bt === null || fp === null || ft === null || bp <= 0.001) continue;
-
-        const prPct = ((fp - bp) / bp) * 100;
-        const tDelta = ft - bt;
-        const petRatio = petRatioFromTemp(bt, ft);
-        const wbPct = ((fp / bp) / petRatio - 1) * 100;
-
-        prPctList.push(prPct);
-        tasDeltaList.push(tDelta);
-        waterBalPctList.push(wbPct);
-        if (wbPct < -1.0) dryingModels += 1;
-      }
-
-      scenariosOut[scen][hKey] = {
-        precipChangePct: Number(median(prPctList).toFixed(1)),
-        tempDeltaC: Number(median(tasDeltaList).toFixed(2)),
-        droughtBalancePct: Number(median(waterBalPctList).toFixed(1)),
-        dryingAgreementCount: dryingModels,
-        modelCount: waterBalPctList.length,
-      };
+      scenariosOut[scen][hKey] = computePoint(scen, y0, y1);
     }
   }
 
@@ -275,6 +290,7 @@ for (const reg of TARGET_REGIONS) {
     basePeriod: '1986-2005',
     basePrecipMmYear,
     baseTempC,
+    past: pastOut,
     scenarios: scenariosOut,
   };
 }
@@ -312,13 +328,17 @@ export interface Cmip5HorizonPoint {
 }
 
 export type RcpScenario = 'rcp26' | 'rcp45' | 'rcp85';
-export type ForecastHorizon = '2025' | '2030' | '2040' | '2050' | '2085';
+export type PastHorizon = '1900' | '1950' | '1975';
+export type FutureHorizon = '2025' | '2030' | '2040' | '2050' | '2085';
+export type ForecastHorizon = PastHorizon | FutureHorizon;
 
 export interface Cmip5RegionSeries {
   basePeriod: string;
   basePrecipMmYear: number;
   baseTempC: number;
-  scenarios: Record<RcpScenario, Record<ForecastHorizon, Cmip5HorizonPoint>>;
+  /** Geçmiş dönemler (historical deneyi, senaryodan bağımsız) */
+  past: Record<PastHorizon, Cmip5HorizonPoint>;
+  scenarios: Record<RcpScenario, Record<FutureHorizon, Cmip5HorizonPoint>>;
 }
 
 export const CMIP5_MODEL_COUNT = ${MODELS.length};

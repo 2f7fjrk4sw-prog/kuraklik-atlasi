@@ -25,12 +25,35 @@
     "bcc-csm1-1-m_r1i1p1",
     "bcc-csm1-1_r1i1p1"
   ],
-  "generatedAt": "2026-12-27T10:39:14.534Z",
+  "generatedAt": "2026-12-27T12:15:30.485Z",
   "regions": {
     "MED": {
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 475,
       "baseTempC": 16.14,
+      "past": {
+        "1900": {
+          "precipChangePct": 5.5,
+          "tempDeltaC": -0.77,
+          "droughtBalancePct": 8.8,
+          "dryingAgreementCount": 1,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 2.7,
+          "tempDeltaC": -0.46,
+          "droughtBalancePct": 4.5,
+          "dryingAgreementCount": 2,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 1,
+          "tempDeltaC": -0.6,
+          "droughtBalancePct": 2.9,
+          "dryingAgreementCount": 3,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -149,6 +172,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 819,
       "baseTempC": 8.98,
+      "past": {
+        "1900": {
+          "precipChangePct": -1.6,
+          "tempDeltaC": -0.75,
+          "droughtBalancePct": 2.4,
+          "dryingAgreementCount": 6,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -1.6,
+          "tempDeltaC": -0.64,
+          "droughtBalancePct": 0.3,
+          "dryingAgreementCount": 5,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -3.1,
+          "tempDeltaC": -0.72,
+          "droughtBalancePct": -0.5,
+          "dryingAgreementCount": 8,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -267,6 +313,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 854,
       "baseTempC": 3.68,
+      "past": {
+        "1900": {
+          "precipChangePct": -4.2,
+          "tempDeltaC": -0.92,
+          "droughtBalancePct": 0.1,
+          "dryingAgreementCount": 6,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -3.4,
+          "tempDeltaC": -0.58,
+          "droughtBalancePct": -0.5,
+          "dryingAgreementCount": 7,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -3.9,
+          "tempDeltaC": -0.63,
+          "droughtBalancePct": -1,
+          "dryingAgreementCount": 10,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -385,6 +454,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 556,
       "baseTempC": 5.44,
+      "past": {
+        "1900": {
+          "precipChangePct": -3.1,
+          "tempDeltaC": -1.03,
+          "droughtBalancePct": 0.8,
+          "dryingAgreementCount": 6,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -1,
+          "tempDeltaC": -0.78,
+          "droughtBalancePct": 1.4,
+          "dryingAgreementCount": 6,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -3.4,
+          "tempDeltaC": -0.85,
+          "droughtBalancePct": 0.3,
+          "dryingAgreementCount": 7,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -503,6 +595,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 80,
       "baseTempC": 24.97,
+      "past": {
+        "1900": {
+          "precipChangePct": 7.4,
+          "tempDeltaC": -1,
+          "droughtBalancePct": 11.2,
+          "dryingAgreementCount": 3,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -2.5,
+          "tempDeltaC": -0.64,
+          "droughtBalancePct": -0.6,
+          "dryingAgreementCount": 9,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 1.2,
+          "tempDeltaC": -0.6,
+          "droughtBalancePct": 2.6,
+          "dryingAgreementCount": 9,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -621,6 +736,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 305,
       "baseTempC": 13.63,
+      "past": {
+        "1900": {
+          "precipChangePct": 4.8,
+          "tempDeltaC": -1.01,
+          "droughtBalancePct": 9,
+          "dryingAgreementCount": 3,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 0.3,
+          "tempDeltaC": -0.56,
+          "droughtBalancePct": 2.1,
+          "dryingAgreementCount": 7,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 0.8,
+          "tempDeltaC": -0.67,
+          "droughtBalancePct": 3.3,
+          "dryingAgreementCount": 2,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -739,6 +877,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 307,
       "baseTempC": 3.78,
+      "past": {
+        "1900": {
+          "precipChangePct": -4.3,
+          "tempDeltaC": -0.95,
+          "droughtBalancePct": -0.8,
+          "dryingAgreementCount": 9,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -2,
+          "tempDeltaC": -0.63,
+          "droughtBalancePct": -1.1,
+          "dryingAgreementCount": 11,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -2.3,
+          "tempDeltaC": -0.55,
+          "droughtBalancePct": -0.6,
+          "dryingAgreementCount": 9,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -857,6 +1018,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 925,
       "baseTempC": 23.99,
+      "past": {
+        "1900": {
+          "precipChangePct": -0.4,
+          "tempDeltaC": -0.82,
+          "droughtBalancePct": 2.3,
+          "dryingAgreementCount": 5,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -0.2,
+          "tempDeltaC": -0.41,
+          "droughtBalancePct": 1.2,
+          "dryingAgreementCount": 6,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -1.3,
+          "tempDeltaC": -0.41,
+          "droughtBalancePct": 0.2,
+          "dryingAgreementCount": 9,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -975,6 +1159,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1172,
       "baseTempC": 11.85,
+      "past": {
+        "1900": {
+          "precipChangePct": 2.6,
+          "tempDeltaC": -0.69,
+          "droughtBalancePct": 6.3,
+          "dryingAgreementCount": 0,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 2.1,
+          "tempDeltaC": -0.35,
+          "droughtBalancePct": 2.7,
+          "dryingAgreementCount": 0,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 0.2,
+          "tempDeltaC": -0.38,
+          "droughtBalancePct": 2.1,
+          "dryingAgreementCount": 2,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -1093,6 +1300,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 2508,
       "baseTempC": 25.56,
+      "past": {
+        "1900": {
+          "precipChangePct": 0.5,
+          "tempDeltaC": -0.74,
+          "droughtBalancePct": 2.9,
+          "dryingAgreementCount": 4,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 0.5,
+          "tempDeltaC": -0.43,
+          "droughtBalancePct": 1.4,
+          "dryingAgreementCount": 3,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 0.5,
+          "tempDeltaC": -0.32,
+          "droughtBalancePct": 1.3,
+          "dryingAgreementCount": 0,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -1211,6 +1441,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1008,
       "baseTempC": 26.21,
+      "past": {
+        "1900": {
+          "precipChangePct": -1.2,
+          "tempDeltaC": -0.78,
+          "droughtBalancePct": 1.7,
+          "dryingAgreementCount": 8,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -0.6,
+          "tempDeltaC": -0.45,
+          "droughtBalancePct": 0.9,
+          "dryingAgreementCount": 8,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 0.4,
+          "tempDeltaC": -0.43,
+          "droughtBalancePct": 2.2,
+          "dryingAgreementCount": 5,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -1329,6 +1582,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 436,
       "baseTempC": 16.83,
+      "past": {
+        "1900": {
+          "precipChangePct": -0.7,
+          "tempDeltaC": -0.66,
+          "droughtBalancePct": 2.7,
+          "dryingAgreementCount": 8,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -1.2,
+          "tempDeltaC": -0.33,
+          "droughtBalancePct": -0.5,
+          "dryingAgreementCount": 9,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -0.3,
+          "tempDeltaC": -0.2,
+          "droughtBalancePct": 1,
+          "dryingAgreementCount": 8,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -1447,6 +1723,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 100,
       "baseTempC": 24.49,
+      "past": {
+        "1900": {
+          "precipChangePct": 2.1,
+          "tempDeltaC": -1.08,
+          "droughtBalancePct": 6.2,
+          "dryingAgreementCount": 5,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -5.4,
+          "tempDeltaC": -0.64,
+          "droughtBalancePct": -4,
+          "dryingAgreementCount": 11,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -6.8,
+          "tempDeltaC": -0.57,
+          "droughtBalancePct": -4.9,
+          "dryingAgreementCount": 13,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -1565,6 +1864,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1292,
       "baseTempC": 26.07,
+      "past": {
+        "1900": {
+          "precipChangePct": 2.6,
+          "tempDeltaC": -0.85,
+          "droughtBalancePct": 4.3,
+          "dryingAgreementCount": 3,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -0.1,
+          "tempDeltaC": -0.45,
+          "droughtBalancePct": 1.3,
+          "dryingAgreementCount": 7,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -1.5,
+          "tempDeltaC": -0.36,
+          "droughtBalancePct": -0.4,
+          "dryingAgreementCount": 9,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -1683,6 +2005,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1779,
       "baseTempC": 24.52,
+      "past": {
+        "1900": {
+          "precipChangePct": -0.1,
+          "tempDeltaC": -0.88,
+          "droughtBalancePct": 2.6,
+          "dryingAgreementCount": 2,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -0.1,
+          "tempDeltaC": -0.5,
+          "droughtBalancePct": 1.8,
+          "dryingAgreementCount": 4,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -0.8,
+          "tempDeltaC": -0.41,
+          "droughtBalancePct": 0.3,
+          "dryingAgreementCount": 2,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -1801,6 +2146,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 825,
       "baseTempC": 24.63,
+      "past": {
+        "1900": {
+          "precipChangePct": -1,
+          "tempDeltaC": -0.94,
+          "droughtBalancePct": 2.1,
+          "dryingAgreementCount": 7,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -2.3,
+          "tempDeltaC": -0.47,
+          "droughtBalancePct": -0.1,
+          "dryingAgreementCount": 9,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -2.5,
+          "tempDeltaC": -0.37,
+          "droughtBalancePct": -1.2,
+          "dryingAgreementCount": 11,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -1919,6 +2287,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1224,
       "baseTempC": 22.54,
+      "past": {
+        "1900": {
+          "precipChangePct": -0.3,
+          "tempDeltaC": -0.86,
+          "droughtBalancePct": 1,
+          "dryingAgreementCount": 8,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 0.4,
+          "tempDeltaC": -0.49,
+          "droughtBalancePct": 1.7,
+          "dryingAgreementCount": 6,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -1.6,
+          "tempDeltaC": -0.38,
+          "droughtBalancePct": -0.3,
+          "dryingAgreementCount": 9,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2037,6 +2428,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 861,
       "baseTempC": 20.65,
+      "past": {
+        "1900": {
+          "precipChangePct": 2.2,
+          "tempDeltaC": -0.92,
+          "droughtBalancePct": 5.8,
+          "dryingAgreementCount": 2,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 1.7,
+          "tempDeltaC": -0.63,
+          "droughtBalancePct": 2.9,
+          "dryingAgreementCount": 2,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 0.1,
+          "tempDeltaC": -0.48,
+          "droughtBalancePct": 1.7,
+          "dryingAgreementCount": 4,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2155,6 +2569,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1022,
       "baseTempC": 20.8,
+      "past": {
+        "1900": {
+          "precipChangePct": 1.4,
+          "tempDeltaC": -0.87,
+          "droughtBalancePct": 3.7,
+          "dryingAgreementCount": 3,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 0.5,
+          "tempDeltaC": -0.48,
+          "droughtBalancePct": 2.2,
+          "dryingAgreementCount": 3,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -0.3,
+          "tempDeltaC": -0.4,
+          "droughtBalancePct": 1.2,
+          "dryingAgreementCount": 5,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2273,6 +2710,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 751,
       "baseTempC": 7.53,
+      "past": {
+        "1900": {
+          "precipChangePct": 1.1,
+          "tempDeltaC": -0.88,
+          "droughtBalancePct": 3.9,
+          "dryingAgreementCount": 3,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 0.5,
+          "tempDeltaC": -0.54,
+          "droughtBalancePct": 2.8,
+          "dryingAgreementCount": 3,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -0.3,
+          "tempDeltaC": -0.53,
+          "droughtBalancePct": 1.4,
+          "dryingAgreementCount": 1,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2391,6 +2851,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 752,
       "baseTempC": 11.59,
+      "past": {
+        "1900": {
+          "precipChangePct": -2.1,
+          "tempDeltaC": -0.73,
+          "droughtBalancePct": 1.8,
+          "dryingAgreementCount": 4,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -0.6,
+          "tempDeltaC": -0.44,
+          "droughtBalancePct": 1,
+          "dryingAgreementCount": 4,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -1,
+          "tempDeltaC": -0.54,
+          "droughtBalancePct": 1.1,
+          "dryingAgreementCount": 6,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2509,6 +2992,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1150,
       "baseTempC": 9.77,
+      "past": {
+        "1900": {
+          "precipChangePct": -2.2,
+          "tempDeltaC": -0.81,
+          "droughtBalancePct": 0.9,
+          "dryingAgreementCount": 3,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -1.7,
+          "tempDeltaC": -0.52,
+          "droughtBalancePct": 0.7,
+          "dryingAgreementCount": 7,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -1.8,
+          "tempDeltaC": -0.57,
+          "droughtBalancePct": 0,
+          "dryingAgreementCount": 8,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2627,6 +3133,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 708,
       "baseTempC": 18.08,
+      "past": {
+        "1900": {
+          "precipChangePct": 3.3,
+          "tempDeltaC": -0.63,
+          "droughtBalancePct": 5.8,
+          "dryingAgreementCount": 2,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 5.5,
+          "tempDeltaC": -0.44,
+          "droughtBalancePct": 8,
+          "dryingAgreementCount": 2,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 2.1,
+          "tempDeltaC": -0.5,
+          "droughtBalancePct": 2.8,
+          "dryingAgreementCount": 2,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2745,6 +3274,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1082,
       "baseTempC": 24.7,
+      "past": {
+        "1900": {
+          "precipChangePct": 5.7,
+          "tempDeltaC": -0.67,
+          "droughtBalancePct": 9.5,
+          "dryingAgreementCount": 1,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 2.9,
+          "tempDeltaC": -0.43,
+          "droughtBalancePct": 4.1,
+          "dryingAgreementCount": 6,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -0.9,
+          "tempDeltaC": -0.39,
+          "droughtBalancePct": 0.8,
+          "dryingAgreementCount": 6,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2863,6 +3415,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1498,
       "baseTempC": 23.79,
+      "past": {
+        "1900": {
+          "precipChangePct": 0.7,
+          "tempDeltaC": -0.98,
+          "droughtBalancePct": 3.5,
+          "dryingAgreementCount": 0,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 1.5,
+          "tempDeltaC": -0.55,
+          "droughtBalancePct": 3,
+          "dryingAgreementCount": 1,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 1.2,
+          "tempDeltaC": -0.51,
+          "droughtBalancePct": 3.1,
+          "dryingAgreementCount": 0,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -2981,6 +3556,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1165,
       "baseTempC": 24.53,
+      "past": {
+        "1900": {
+          "precipChangePct": 1.1,
+          "tempDeltaC": -0.84,
+          "droughtBalancePct": 2.4,
+          "dryingAgreementCount": 3,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 3.5,
+          "tempDeltaC": -0.46,
+          "droughtBalancePct": 4.7,
+          "dryingAgreementCount": 3,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 1.7,
+          "tempDeltaC": -0.37,
+          "droughtBalancePct": 3.1,
+          "dryingAgreementCount": 0,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -3099,6 +3697,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 1462,
       "baseTempC": 26.6,
+      "past": {
+        "1900": {
+          "precipChangePct": -0.4,
+          "tempDeltaC": -0.88,
+          "droughtBalancePct": 3.4,
+          "dryingAgreementCount": 4,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 1.5,
+          "tempDeltaC": -0.55,
+          "droughtBalancePct": 3.4,
+          "dryingAgreementCount": 4,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 0.7,
+          "tempDeltaC": -0.46,
+          "droughtBalancePct": 2,
+          "dryingAgreementCount": 3,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -3217,6 +3838,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 963,
       "baseTempC": 11.33,
+      "past": {
+        "1900": {
+          "precipChangePct": 3.2,
+          "tempDeltaC": -0.93,
+          "droughtBalancePct": 6.7,
+          "dryingAgreementCount": 0,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": 2.4,
+          "tempDeltaC": -0.49,
+          "droughtBalancePct": 4.3,
+          "dryingAgreementCount": 0,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": 0.9,
+          "tempDeltaC": -0.4,
+          "droughtBalancePct": 2.4,
+          "dryingAgreementCount": 0,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -3335,6 +3979,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 983,
       "baseTempC": 19.23,
+      "past": {
+        "1900": {
+          "precipChangePct": 0.4,
+          "tempDeltaC": -0.81,
+          "droughtBalancePct": 3.1,
+          "dryingAgreementCount": 6,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -1.2,
+          "tempDeltaC": -0.42,
+          "droughtBalancePct": 0.5,
+          "dryingAgreementCount": 7,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -0.6,
+          "tempDeltaC": -0.35,
+          "droughtBalancePct": 0.6,
+          "dryingAgreementCount": 3,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -3453,6 +4120,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 435,
       "baseTempC": -10.64,
+      "past": {
+        "1900": {
+          "precipChangePct": -5,
+          "tempDeltaC": -1.48,
+          "droughtBalancePct": -5,
+          "dryingAgreementCount": 17,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -3.8,
+          "tempDeltaC": -0.97,
+          "droughtBalancePct": -3.8,
+          "dryingAgreementCount": 17,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -4.6,
+          "tempDeltaC": -0.86,
+          "droughtBalancePct": -4.6,
+          "dryingAgreementCount": 18,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -3571,6 +4261,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 449,
       "baseTempC": -17.64,
+      "past": {
+        "1900": {
+          "precipChangePct": -5.2,
+          "tempDeltaC": -1.18,
+          "droughtBalancePct": -5.2,
+          "dryingAgreementCount": 16,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -2,
+          "tempDeltaC": -0.94,
+          "droughtBalancePct": -2,
+          "dryingAgreementCount": 14,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -2.3,
+          "tempDeltaC": -0.7,
+          "droughtBalancePct": -2.3,
+          "dryingAgreementCount": 15,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -3689,6 +4402,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 171,
       "baseTempC": -34.29,
+      "past": {
+        "1900": {
+          "precipChangePct": -4.1,
+          "tempDeltaC": -0.67,
+          "droughtBalancePct": -4.1,
+          "dryingAgreementCount": 18,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -3.8,
+          "tempDeltaC": -0.51,
+          "droughtBalancePct": -3.8,
+          "dryingAgreementCount": 17,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -2.5,
+          "tempDeltaC": -0.32,
+          "droughtBalancePct": -2.5,
+          "dryingAgreementCount": 16,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {
@@ -3807,6 +4543,29 @@
       "basePeriod": "1986-2005",
       "basePrecipMmYear": 802,
       "baseTempC": 8.97,
+      "past": {
+        "1900": {
+          "precipChangePct": -0.3,
+          "tempDeltaC": -0.83,
+          "droughtBalancePct": 3.5,
+          "dryingAgreementCount": 0,
+          "modelCount": 19
+        },
+        "1950": {
+          "precipChangePct": -0.2,
+          "tempDeltaC": -0.62,
+          "droughtBalancePct": 2.2,
+          "dryingAgreementCount": 0,
+          "modelCount": 20
+        },
+        "1975": {
+          "precipChangePct": -0.8,
+          "tempDeltaC": -0.53,
+          "droughtBalancePct": 1.2,
+          "dryingAgreementCount": 0,
+          "modelCount": 20
+        }
+      },
       "scenarios": {
         "rcp26": {
           "2025": {

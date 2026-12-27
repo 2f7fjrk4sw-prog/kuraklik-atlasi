@@ -41,7 +41,8 @@ export interface ResolvedCountryData {
   /** Seçili RCP senaryosu ve gelecek yılı için CMIP5 + BM hesaplanmış değerleri döner */
   getPoint: (scenario: RcpScenario, horizon: ForecastHorizon) => {
     cmip5: Cmip5HorizonPoint;
-    waterStressPct: number;
+    /** Geçmiş yıllar için null (kayıt yok) */
+    waterStressPct: number | null;
   };
 }
 

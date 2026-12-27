@@ -1,4 +1,9 @@
-import type { ForecastHorizon, RcpScenario } from './cmip5AtlasGenerated';
+import {
+  CMIP5_REGIONS_DATA,
+  type ForecastHorizon,
+  type PastHorizon,
+  type RcpScenario,
+} from './cmip5AtlasGenerated';
 
 export interface UnForecastMilestone {
   horizon: ForecastHorizon;
@@ -29,7 +34,24 @@ export const SIMPLE_SCENARIOS: {
   },
 ];
 
+// Geçmiş yılların cümleleri doğrudan veri setinden üretilir
+function pastMilestone(horizon: PastHorizon): UnForecastMilestone {
+  const cooler = Math.abs(CMIP5_REGIONS_DATA.world.past[horizon].tempDeltaC)
+    .toFixed(1)
+    .replace('.', ',');
+  const medRain = Math.round(CMIP5_REGIONS_DATA.MED.past[horizon].precipChangePct);
+  return {
+    horizon,
+    yearLabel: horizon,
+    headlineTr: `${horizon} civarında karalar, 1986–2005 ortalamasından ${cooler}°C daha serindi.`,
+    badgeStatTr: `Akdeniz kuşağına %${medRain} daha çok yağmur düşüyordu (iklim modeli hesabı)`,
+  };
+}
+
 export const UN_FORECAST_TIMELINE: Record<ForecastHorizon, UnForecastMilestone> = {
+  '1900': pastMilestone('1900'),
+  '1950': pastMilestone('1950'),
+  '1975': pastMilestone('1975'),
   '2025': {
     horizon: '2025',
     yearLabel: 'Bugün',
@@ -62,4 +84,4 @@ export const UN_FORECAST_TIMELINE: Record<ForecastHorizon, UnForecastMilestone> 
   },
 };
 
-export const HORIZON_ORDER: ForecastHorizon[] = ['2025', '2030', '2040', '2050', '2085'];
+export const HORIZON_ORDER: ForecastHorizon[] = ['1900', '1950', '1975', '2025', '2030', '2040', '2050', '2085'];
