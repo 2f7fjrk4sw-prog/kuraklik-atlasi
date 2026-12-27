@@ -1,56 +1,50 @@
-# İklim Atlası — Kullanılan Huawei Cloud Hizmetleri ve Mimari Özeti
+# İklim Atlası: Huawei Cloud Mimari Tasarımı
 
-Bu doküman, **İklim Atlası** projesinin arka planında kullanılan **Huawei Cloud (`TR-Istanbul / tr-west-1`)** servislerini, her bir servisin görevini ve projedeki karşılık gelen kod dosyalarını özetler. Son kullanıcı arayüzünde bulut altyapısı teknik detayları gösterilmez; tüm bağlantı katmanı arka planda çalışır.
+> **Durum: Tasarlandı, henüz devrede değil.** Aşağıdaki hizmetlerin hiçbiri şu an çalışmıyor. [Canlı site](https://iklim-atlasi-plum.vercel.app/) Vercel üzerinde yayınlanıyor; oyun skorları ve tahminler yalnızca oyuncunun kendi tarayıcısında saklanıyor. Depodaki sunucu kodu gerçek bir Huawei Cloud hesabında henüz denenmedi.
 
----
+Bu belge, skorları ve tahminleri ortak bir veritabanında toplamak için planlanan sunucu tarafını anlatır. Hedef bölge TR-Istanbul (`tr-west-1`).
 
-## 1. Kullanılan Huawei Cloud Hizmetleri
+## Planlanan hizmetler
 
-| # | Huawei Cloud Hizmeti | Kategori | Projedeki Görevi | İlgili Kod / Yapılandırma Dosyası |
-|---|---|---|---|---|
-| 1 | **Object Storage Service (OBS)** | Depolama | 3B Dünya küresinde çizilen 177 ülkelik TopoJSON sınır verisinin (`geo/countries-110m.json`), `IPCC-WG1/Atlas` deposundan derlenen 20 modelli CMIP5 iklim veri setinin (`climate/cmip5-ipcc-atlas.json`) ve statik ön yüz derlemesinin (`dist/`) barındırılması. | `huawei-cloud/obs/upload-obs-assets.mjs`<br>`public/obs-bucket/geo/countries-110m.json`<br>`public/obs-bucket/climate/cmip5-ipcc-atlas.json` |
-| 2 | **Content Delivery Network (CDN)** | Ağ & Dağıtım | OBS üzerindeki coğrafi harita dosyalarının ve web istemcisinin düşük gecikmeyle önbelleklenerek kullanıcılara sunulması. | `.env.example` (`VITE_HUAWEI_CDN_BASE_URL`) |
-| 3 | **API Gateway (APIG)** | Uygulama & API | İstemciden gelen kuraklık tahmini (`POST /predictions`), mini oyun skoru (`POST /scores`) ve topluluk istatistiği (`GET /telemetry`) isteklerini hız sınırı ve CORS kurallarıyla karşılayıp sunucusuz fonksiyonlara yönlendirmesi. | `huawei-cloud/apig/apig-openapi.yaml` |
-| 4 | **FunctionGraph** | Bilgi İşlem (Serverless) | Sürekli açık sunucu maliyeti olmadan yalnızca oyun oynandığında tetiklenen Node.js 20 sunucusuz iş mantığı; kullanıcı tahminlerinin IPCC AR6 verisinden sapmasını hesaplar ve veritabanı okuma/yazma işlemlerini yürütür. | `huawei-cloud/functiongraph/index.mjs` |
-| 5 | **RDS for PostgreSQL** | Veritabanı | Mini oyun skorlarını (`game_scores`) ve İklim Dedektifi oyunundaki bölge bazlı kullanıcı tahminlerini (`climate_predictions`) saklayan yönetilen ilişkisel veritabanı. `v_community_prediction_stats` görünümüyle oyuncu ortalamasını üretir. | `huawei-cloud/rds/schema.sql` |
-| 6 | **Virtual Private Cloud (VPC)** | Ağ & Güvenlik | `RDS for PostgreSQL` veritabanını genel internet erişimine kapatarak özel alt ağda (Private Subnet) izole eder; yalnızca `FunctionGraph` VPC bağlantısı üzerinden erişime izin verir. | `huawei-cloud/functiongraph/index.mjs` (VPC Pool bağlantısı) |
+| Hizmet | Planlanan görevi | Depodaki karşılığı |
+|---|---|---|
+| **Object Storage Service (OBS)** | Ülke sınırları ve iklim verisi JSON dosyalarını barındırmak | Yükleme betiği: [`upload-obs-assets.mjs`](huawei-cloud/obs/upload-obs-assets.mjs) |
+| **Content Delivery Network (CDN)** | Harita verisini önbellekten, düşük gecikmeyle sunmak | Yalnızca adres ayarı: `VITE_HUAWEI_CDN_BASE_URL` |
+| **API Gateway (APIG)** | Tahmin, skor ve istatistik isteklerini karşılayıp fonksiyona yönlendirmek | API tanımı: [`apig-openapi.yaml`](huawei-cloud/apig/apig-openapi.yaml) |
+| **FunctionGraph** | İstekleri işleyip veritabanına yazmak ve okumak (Node.js 20) | Fonksiyon kodu: [`index.mjs`](huawei-cloud/functiongraph/index.mjs) |
+| **RDS for PostgreSQL** | Skorları ve tahminleri saklamak, oyuncu ortalamasını hesaplamak | Veritabanı şeması: [`schema.sql`](huawei-cloud/rds/schema.sql) |
+| **Virtual Private Cloud (VPC)** | Veritabanını internete kapalı, özel bir ağda tutmak | Yok; kurulum sırasında Huawei Cloud konsolunda ayarlanacak |
 
----
-
-## 2. Veri ve İstek Akışı
+## Planlanan veri akışı
 
 ```text
-[Kullanıcı Tarayıcısı (React + Three.js 3B Küre)]
-       │
-       ├─── 1. Harita & Statik Dosyalar (GET) ────────► [Huawei Cloud CDN] ──► [OBS Bucket (tr-west-1)]
-       │                                                                        └─ geo/countries-110m.json
-       │
-       └─── 2. Oyun Tahminleri & Skorlar (REST API) ──► [API Gateway (APIG)]
-                                                               │
-                                                               ▼
-                                                        [FunctionGraph (Node.js 20)]
-                                                               │  (VPC Özel Ağ Bağlantısı)
-                                                               ▼
-                                                        [RDS for PostgreSQL]
-                                                          ├─ climate_predictions
-                                                          ├─ game_scores
-                                                          └─ v_community_prediction_stats
+[Tarayıcı]
+   │
+   ├── Harita verisi (GET) ──────────► [CDN] ──► [OBS]
+   │
+   └── Tahminler ve skorlar (REST) ──► [API Gateway]
+                                            │
+                                            ▼
+                                      [FunctionGraph]
+                                            │  VPC, özel ağ
+                                            ▼
+                                      [RDS for PostgreSQL]
+                                        ├─ climate_predictions
+                                        ├─ game_scores
+                                        └─ v_community_prediction_stats
 ```
 
----
+## Uygulama şu an nasıl çalışıyor?
 
-## 3. İstemci Hibrit Çalışma Modu (`src/services/huaweiCloudClient.ts`)
+Bağlantı katmanı [`src/services/huaweiCloudClient.ts`](src/services/huaweiCloudClient.ts) dosyasındadır ve `.env` ayarlarına bakar:
 
-Proje hem yerel geliştirme ortamında hem de canlı Huawei Cloud üzerinde kod değişikliği gerektirmeden çalışacak biçimde yazılmıştır:
+- **Adresler boşsa (şu anki durum):** Harita verisi sitenin kendi `/obs-bucket/` klasöründen okunur. Skorlar ve tahminler tarayıcının yerel deposunda tutulur; tablolar örnek verilerle başlar.
+- **Adresler doluysa:** İstekler Huawei Cloud'a gönderilir. Yanıt alınamazsa uygulama yukarıdaki yerel yönteme döner.
 
-- `.env` dosyasında `VITE_HUAWEI_OBS_BASE_URL` ve `VITE_HUAWEI_APIG_BASE_URL` tanımlandığında istemci doğrudan canlı **Huawei Cloud TR-Istanbul (`tr-west-1`)** uç noktalarına bağlanır.
-- Bu değişkenler boş bırakıldığında istemci aynı API sözleşmesini yerel OBS yansıması (`/obs-bucket/geo/countries-110m.json`) ve yerel veritabanı yedek katmanı üzerinden kesintisiz çalıştırır.
+## Devreye almak için gereken adımlar
 
----
-
-## 4. Canlı Ortama Dağıtım (Deployment) Özeti
-
-1. **OBS:** `tr-west-1` bölgesinde bir OBS kovası açılır ve `node huawei-cloud/obs/upload-obs-assets.mjs` komutuyla harita verisi yüklenir.
-2. **VPC & RDS:** `tr-west-1` VPC özel alt ağında PostgreSQL 15 örneği oluşturulup `huawei-cloud/rds/schema.sql` çalıştırılır.
-3. **FunctionGraph:** `huawei-cloud/functiongraph/index.mjs` dosyası Node.js 20 fonksiyonu olarak yüklenir; ortam değişkenlerine `RDS_HOST`, `RDS_DB`, `RDS_USER`, `RDS_PASSWORD` tanımlanır.
-4. **API Gateway:** `huawei-cloud/apig/apig-openapi.yaml` şeması APIG üzerine aktarılıp FunctionGraph fonksiyonuna bağlanır ve oluşan URL `.env` içindeki `VITE_HUAWEI_APIG_BASE_URL` alanına yazılır.
+1. **OBS:** `tr-west-1` bölgesinde bir kova açın. `HUAWEI_AK`, `HUAWEI_SK` ve gerekiyorsa `HUAWEI_OBS_BUCKET` ortam değişkenlerini tanımlayıp `node huawei-cloud/obs/upload-obs-assets.mjs` komutunu çalıştırın. Tarayıcının dosyaları okuyabilmesi için okuma ve CORS izinlerini ayarlayın.
+2. **VPC ve RDS:** Özel alt ağda bir PostgreSQL örneği oluşturup `huawei-cloud/rds/schema.sql` dosyasını çalıştırın.
+3. **FunctionGraph:** `huawei-cloud/functiongraph/index.mjs` dosyasını `pg` paketiyle birlikte yükleyin, VPC erişimini açın ve `RDS_HOST`, `RDS_DB`, `RDS_USER`, `RDS_PASSWORD` değişkenlerini tanımlayın.
+4. **API Gateway:** `huawei-cloud/apig/apig-openapi.yaml` tanımını içe aktarıp fonksiyona bağlayın.
+5. **Uygulama:** [`.env.example`](.env.example) dosyasını `.env` olarak kopyalayın, OBS ve API Gateway adreslerini yazın ve siteyi yeniden derleyin.

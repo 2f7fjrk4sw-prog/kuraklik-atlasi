@@ -94,7 +94,7 @@ huawei-cloud/      İsteğe bağlı sunucu tarafı
 
 ### İsteğe bağlı sunucu tarafı
 
-Depoda skorları ve tahminleri ortak bir veritabanında toplamak için Huawei Cloud üzerinde çalışacak bir arka uç da bulunur. Uygulama bu olmadan da tam çalışır. Bağlamak için [`.env.example`](.env.example) dosyasını `.env` olarak kopyalayıp adresleri doldurun; ayrıntılar [HUAWEI_CLOUD_MIMARI.md](HUAWEI_CLOUD_MIMARI.md) dosyasında.
+Depoda skorları ve tahminleri ortak bir veritabanında toplamak için Huawei Cloud için tasarlanmış bir arka uç da bulunur. **Bu arka uç henüz devrede değildir** ve uygulama onsuz da çalışır. Bağlamak için [`.env.example`](.env.example) dosyasını `.env` olarak kopyalayıp adresleri doldurun; ayrıntılar [HUAWEI_CLOUD_MIMARI.md](HUAWEI_CLOUD_MIMARI.md) dosyasında.
 
 ## Kaynaklar
 
@@ -104,3 +104,7 @@ Depoda skorları ve tahminleri ortak bir veritabanında toplamak için Huawei Cl
 - **Kuraklık tahminleri:** UNCCD [*Drought in Numbers*](https://www.unccd.int/resources/publications/drought-numbers), UN-Water ve UNICEF yayınları
 
 CMIP5 verisini üreten iklim modelleme gruplarına ve Dünya İklim Araştırma Programı'na (WCRP) teşekkürler.
+
+## Lisans
+
+Bu projenin kodu [MIT Lisansı](LICENSE) ile sunulur. Lisans üçüncü taraf verileri kapsamaz: iklim verisi CC BY 4.0 koşullarına tabidir ve kullanırken IPCC-WG1/Atlas kaynağının belirtilmesi gerekir.
