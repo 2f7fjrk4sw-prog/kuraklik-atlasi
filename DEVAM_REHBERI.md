@@ -32,3 +32,4 @@ Herhangi bir anda sohbet bağlamı dolarsa veya farklı bir yapay zekâ modeline
 - `src/components/CountryInspector.tsx`: Sağ taraftaki sade ülke özet paneli ve *Önlem Alınırsa vs Önlem Alınmazsa* karşılaştırması.
 - `src/components/Cmip5DroughtTable.tsx`: *Bölgeler Özeti* sekmesindeki sadeleştirilmiş kuraklık tablosu.
 - `src/components/GamesHub.tsx` & `src/components/games/*`: 3 mini oyun (*Barajı Kurtar*, *Gelecek Tahmini*, *Ülkeyi Bul*).
+- `src/components/ClimateNewsPopup.tsx` & `src/data/climateNews.ts`: Sol alt köşede 16 saniyede bir güncellenen, istenirse küçültülebilen ve resmi kaynaklara yönlendiren doğrulanmış Swiss Style iklim haberleri kutusu.

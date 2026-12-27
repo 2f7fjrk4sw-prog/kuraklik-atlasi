@@ -1365,3 +1365,184 @@ select {
 .fill-green-bar {
   background-color: var(--swiss-green);
 }
+
+/* ==========================================================================
+   5. SOL ALT KÖŞE SWISS STYLE ANLIK İKLİM HABERLERİ KARTI
+   ========================================================================== */
+
+.news-popup-card {
+  position: fixed;
+  left: 20px;
+  bottom: 84px;
+  width: 332px;
+  max-width: calc(100vw - 40px);
+  background-color: var(--white);
+  border: 2px solid var(--black);
+  border-top: 5px solid var(--swiss-red);
+  padding: 12px 14px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.news-popup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.news-kicker-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.news-live-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--swiss-red);
+}
+
+.news-loc-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.news-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.news-counter {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.news-collapse-btn {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--black);
+  background-color: var(--white);
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.news-collapse-btn:hover {
+  background-color: var(--black);
+  color: var(--white);
+}
+
+.news-popup-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--black);
+}
+
+.news-popup-summary {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-body);
+}
+
+.news-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  margin-top: 2px;
+  border-top: 1px solid var(--rule-light);
+}
+
+.news-source-link {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--black);
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--black);
+  padding-bottom: 1px;
+}
+
+.news-source-link:hover {
+  color: var(--swiss-red);
+  border-bottom-color: var(--swiss-red);
+}
+
+.news-step-btns {
+  display: inline-flex;
+  border: 1.5px solid var(--black);
+}
+
+.news-step-btns button {
+  background-color: var(--white);
+  border: none;
+  border-right: 1px solid var(--black);
+  padding: 2px 9px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.news-step-btns button:last-child {
+  border-right: none;
+}
+
+.news-step-btns button:hover {
+  background-color: var(--black);
+  color: var(--white);
+}
+
+.news-popup-minimized {
+  position: fixed;
+  left: 20px;
+  bottom: 84px;
+  z-index: 40;
+  background-color: var(--white);
+  border: 2px solid var(--black);
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.news-popup-minimized:hover {
+  background-color: var(--paper-tint);
+}
+
+.news-red-square {
+  width: 9px;
+  height: 9px;
+  background-color: var(--swiss-red);
+  flex-shrink: 0;
+}
+
+.news-popup-minimized span:last-child {
+  font-weight: 700;
+  color: var(--swiss-red);
+}
+
+@media (max-width: 1080px) {
+  .news-popup-card,
+  .news-popup-minimized {
+    bottom: 16px;
+    left: 16px;
+  }
+}

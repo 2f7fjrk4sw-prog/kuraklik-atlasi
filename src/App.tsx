@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ClimateNewsPopup } from './components/ClimateNewsPopup';
 import { Cmip5DroughtTable } from './components/Cmip5DroughtTable';
 import { CountryInspector } from './components/CountryInspector';
 import { GamesHub } from './components/GamesHub';
@@ -251,6 +252,8 @@ export function App() {
       )}
 
       {activeTab === 'games' && <GamesHub countries={countries} />}
+
+      <ClimateNewsPopup />
     </div>
   );
 }
