@@ -43,6 +43,31 @@ function jsonResponse(statusCode, payload) {
   };
 }
 
+// Veritabanı satırlarını istemcinin beklediği alan adlarına çevirir (src/services/huaweiCloudClient.ts).
+// pg, NUMERIC değerleri metin olarak döndürdüğü için sayıya çevrilir.
+function toPredictionStat(row) {
+  return {
+    regionCode: row.region_code,
+    metricKey: row.metric_key,
+    warmingLevel: row.warming_level,
+    sampleCount: Number(row.sample_count),
+    avgPredicted: Number(row.avg_predicted),
+    ipccActual: Number(row.ipcc_actual),
+  };
+}
+
+function toScoreRecord(row) {
+  return {
+    id: String(row.id),
+    gameId: row.game_id,
+    playerAlias: row.player_alias,
+    score: Number(row.score),
+    roundsCompleted: Number(row.rounds_completed),
+    summaryNote: row.summary_note ?? '',
+    createdAt: row.created_at,
+  };
+}
+
 export const handler = async (event, context) => {
   const method = (event.httpMethod || 'GET').toUpperCase();
   const path = event.path || '/';
@@ -87,8 +112,8 @@ export const handler = async (event, context) => {
       return jsonResponse(200, {
         ok: true,
         source: 'Huawei Cloud RDS for PostgreSQL (tr-west-1)',
-        predictionStats: statsRes.rows,
-        recentScores: scoresRes.rows,
+        predictionStats: statsRes.rows.map(toPredictionStat),
+        recentScores: scoresRes.rows.map(toScoreRecord),
       });
     }
 
