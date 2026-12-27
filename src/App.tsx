@@ -2,13 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { CountryInspector } from './components/CountryInspector';
 import { GamesHub } from './components/GamesHub';
 import { Globe3D } from './components/Globe3D';
-import { HuaweiArchitectureView } from './components/HuaweiArchitectureView';
 import { HOTSPOT_PRESETS, WARMING_LEVELS, resolveCountryClimate } from './data/ipccRegions';
 import type { MetricKey, ResolvedCountryData, WarmingLevel } from './types/climate';
 import { METRIC_META } from './utils/colorScales';
 import { loadWorldCountries, type CountryFeatureItem } from './utils/worldGeo';
 
-type MainTab = 'atlas' | 'games' | 'cloud';
+type MainTab = 'atlas' | 'games';
 
 const DEFAULT_TURKEY = resolveCountryClimate('792', 'Turkey', [35.0, 39.0]);
 
@@ -95,13 +94,6 @@ export function App() {
             onClick={() => setActiveTab('games')}
           >
             Mini Oyunlar
-          </button>
-          <button
-            type="button"
-            className={`topbar-link ${activeTab === 'cloud' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('cloud')}
-          >
-            Huawei Cloud Altyapısı
           </button>
         </nav>
       </header>
@@ -233,8 +225,6 @@ export function App() {
       )}
 
       {activeTab === 'games' && <GamesHub countries={countries} />}
-
-      {activeTab === 'cloud' && <HuaweiArchitectureView />}
     </div>
   );
 }

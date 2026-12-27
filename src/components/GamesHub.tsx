@@ -79,7 +79,7 @@ export function GamesHub({ countries }: GamesHubProps) {
           <aside className="scoreboard-col" aria-label="Son kaydedilen skorlar">
             <div className="unigrid-heavy-rule" />
             <h3>Son Kaydedilen Skorlar</h3>
-            <p className="board-sub">Huawei Cloud RDS PostgreSQL (tr-west-1)</p>
+            <p className="board-sub">Topluluk Skor Tablosu</p>
             <table className="unigrid-table">
               <thead>
                 <tr>

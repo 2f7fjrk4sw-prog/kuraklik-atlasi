@@ -309,7 +309,7 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
               onClick={handleSaveFinal}
               disabled={saved}
             >
-              {saved ? 'Huawei Cloud RDS’e Kaydedildi' : 'Skoru Kaydet'}
+              {saved ? 'Skor Kaydedildi' : 'Skoru Kaydet'}
             </button>
             <button type="button" className="swiss-btn swiss-btn-outline" onClick={handleRestart}>
               Tekrar Oyna
