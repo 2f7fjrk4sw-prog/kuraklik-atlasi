@@ -1259,3 +1259,109 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   4. SADELEŞTİRİLMİŞ ÜLKE PANELİ VE İKİ GELECEK KARŞILAŞTIRMASI
+   ========================================================================== */
+
+.quick-jump-inline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.simple-facts-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--black);
+  border-bottom: 2px solid var(--black);
+}
+
+.simple-fact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 10px;
+  background-color: var(--white);
+  border: none;
+  border-bottom: 1px solid var(--rule-light);
+  cursor: pointer;
+  text-align: left;
+}
+
+.simple-fact-row:last-child {
+  border-bottom: none;
+}
+
+.simple-fact-row:hover {
+  background-color: var(--paper-tint);
+}
+
+.simple-fact-row.is-selected {
+  background-color: var(--paper-tint);
+  box-shadow: inset 4px 0 0 var(--swiss-red);
+}
+
+.fact-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.fact-val {
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.simple-summary-box h3,
+.two-futures-box h3 {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.simple-summary-box p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink-body);
+}
+
+.two-futures-box {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-light);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.future-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.future-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+}
+
+.future-track {
+  height: 12px;
+  border: 1px solid var(--black);
+  background-color: var(--paper-tint);
+}
+
+.future-fill {
+  height: 100%;
+}
+
+.fill-green-bar {
+  background-color: var(--swiss-green);
+}

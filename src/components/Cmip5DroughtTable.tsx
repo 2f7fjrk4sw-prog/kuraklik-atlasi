@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { CMIP5_MODEL_COUNT, CMIP5_REGIONS_DATA } from '../data/cmip5AtlasGenerated';
 import {
   computeFutureWaterStress,
   getRegionCmip5Point,
@@ -7,13 +6,11 @@ import {
 } from '../data/ipccRegions';
 import {
   HORIZON_ORDER,
-  RCP_SCENARIOS,
+  SIMPLE_SCENARIOS,
   UN_FORECAST_TIMELINE,
 } from '../data/unDroughtReports';
 import type { ForecastHorizon, RcpScenario } from '../types/climate';
-import { getStressCategoryTr } from '../utils/colorScales';
-
-type SortField = 'droughtBalance' | 'precipChange' | 'tempDelta' | 'waterStress';
+import { getPlainDroughtLabel, getStressCategoryTr } from '../utils/colorScales';
 
 interface Cmip5DroughtTableProps {
   scenario: RcpScenario;
@@ -30,11 +27,8 @@ export function Cmip5DroughtTable({
   onChangeHorizon,
   onFocusRegionOnGlobe,
 }: Cmip5DroughtTableProps) {
-  const [sortBy, setSortBy] = useState<SortField>('droughtBalance');
-
+  const [onlyRisky, setOnlyRisky] = useState(false);
   const milestone = UN_FORECAST_TIMELINE[horizon];
-  const worldSeries = CMIP5_REGIONS_DATA.world;
-  const worldPoint = worldSeries.scenarios[scenario][horizon];
 
   const rows = useMemo(() => {
     const list = Object.values(IPCC_REGIONS)
@@ -42,46 +36,35 @@ export function Cmip5DroughtTable({
       .map((reg) => {
         const pt = getRegionCmip5Point(reg.cmip5Column, scenario, horizon);
         const futureStress = computeFutureWaterStress(reg.baseWaterStress, pt, horizon);
-        return {
-          region: reg,
-          pt,
-          futureStress,
-        };
-      });
+        return { region: reg, pt, futureStress };
+      })
+      .sort((a, b) => a.pt.droughtBalancePct - b.pt.droughtBalancePct);
 
-    return list.sort((a, b) => {
-      switch (sortBy) {
-        case 'droughtBalance':
-          return a.pt.droughtBalancePct - b.pt.droughtBalancePct; // En sert kuraklaşan en üstte
-        case 'precipChange':
-          return a.pt.precipChangePct - b.pt.precipChangePct;
-        case 'tempDelta':
-          return b.pt.tempDeltaC - a.pt.tempDeltaC;
-        case 'waterStress':
-          return b.futureStress - a.futureStress;
-      }
-    });
-  }, [scenario, horizon, sortBy]);
+    if (onlyRisky) {
+      return list.filter((r) => r.pt.droughtBalancePct <= -6 || r.futureStress >= 60);
+    }
+    return list;
+  }, [scenario, horizon, onlyRisky]);
 
-  const fmtSigned = (n: number, suffix = '%') => `${n > 0 ? '+' : ''}${n.toFixed(1)}${suffix}`;
+  const formatRainSimple = (pct: number) => {
+    if (Math.abs(pct) < 1) return 'Yağmur aynı';
+    return pct < 0
+      ? `%${Math.abs(Math.round(pct))} daha az yağmur`
+      : `%${Math.round(pct)} daha çok yağmur`;
+  };
 
   return (
-    <main className="unigrid-table-page" aria-label="CMIP5 Bölgesel Kuraklık ve BM Gelecek Tablosu">
-      {/* Üst Kontrol ve Başlık Bloğu */}
+    <main className="unigrid-table-page" aria-label="Bölgelere Göre Gelecek Kuraklık Özeti">
       <div className="table-page-header">
         <div>
           <div className="unigrid-heavy-rule" />
-          <h1>CMIP5 Bölgesel Kuraklık Tablosu &amp; BM Gelecek Projeksiyonu</h1>
-          <p>
-            Veriler doğrudan <code>IPCC-WG1/Atlas</code> deposundaki <strong>{CMIP5_MODEL_COUNT} CMIP5</strong> iklim
-            modelinin (1986–2005 referans dönemine göre) bölgesel medyanlarından ve <strong>BM (UNCCD / UN-Water)</strong>{' '}
-            gelecek kuraklık raporlarından hesaplanmıştır.
-          </p>
+          <h1>Bölgelere Göre Kuraklık Özeti</h1>
+          <p>{milestone.headlineTr}</p>
         </div>
 
         <div className="table-controls-stack">
           <div className="control-group">
-            <span className="control-title">Hedef Yıl:</span>
+            <span className="control-title">Yıl:</span>
             <div className="unigrid-btn-strip">
               {HORIZON_ORDER.map((h) => (
                 <button
@@ -97,16 +80,16 @@ export function Cmip5DroughtTable({
           </div>
 
           <div className="control-group">
-            <span className="control-title">Senaryo:</span>
+            <span className="control-title">Gelecek:</span>
             <div className="unigrid-btn-strip">
-              {RCP_SCENARIOS.map((sc) => (
+              {SIMPLE_SCENARIOS.map((sc) => (
                 <button
                   key={sc.id}
                   type="button"
                   className={`strip-btn ${scenario === sc.id ? 'is-active-black' : ''}`}
                   onClick={() => onChangeScenario(sc.id)}
                 >
-                  {sc.shortLabel}
+                  {sc.labelTr}
                 </button>
               ))}
             </div>
@@ -114,123 +97,70 @@ export function Cmip5DroughtTable({
         </div>
       </div>
 
-      {/* Seçili Yıl İçin BM Kuraklık Raporu ve Dünya Ortalaması Özeti */}
-      <section className="un-milestone-banner" aria-label="BM Gelecek Tahmini Özeti">
-        <div className="un-banner-main">
-          <span className="un-source-kicker">{milestone.reportSourceTr}</span>
-          <h2>
-            {milestone.yearLabel}: {milestone.headlineTr}
-          </h2>
-          <p>{milestone.summaryByScenario[scenario]}</p>
-        </div>
-
-        <div className="un-banner-stats">
-          <div className="un-stat-cell">
-            <span>BM Nüfus Etkisi</span>
-            <strong>{milestone.affectedPopulationStat}</strong>
-          </div>
-          <div className="un-stat-cell">
-            <span>BM Göç / Gıda Riski</span>
-            <strong>{milestone.displacementOrFoodStat}</strong>
-          </div>
-          <div className="un-stat-cell">
-            <span>Dünya Karaları (CMIP5)</span>
-            <strong>
-              +{worldPoint.tempDeltaC.toFixed(1)}°C · {fmtSigned(worldPoint.droughtBalancePct)} su dengesi
-            </strong>
-          </div>
-        </div>
-      </section>
-
-      {/* Sıralama Seçici */}
       <div className="table-sort-bar">
-        <span className="control-title">Sıralama Ölçütü:</span>
         <button
           type="button"
-          className={`jump-link ${sortBy === 'droughtBalance' ? 'is-selected' : ''}`}
-          onClick={() => setSortBy('droughtBalance')}
+          className={`jump-link ${!onlyRisky ? 'is-selected' : ''}`}
+          onClick={() => setOnlyRisky(false)}
         >
-          En Sert Kuraklaşan Bölgeler
+          Tüm Bölgeleri Göster ({Object.keys(IPCC_REGIONS).length - 1})
         </button>
         <button
           type="button"
-          className={`jump-link ${sortBy === 'precipChange' ? 'is-selected' : ''}`}
-          onClick={() => setSortBy('precipChange')}
+          className={`jump-link ${onlyRisky ? 'is-selected' : ''}`}
+          onClick={() => setOnlyRisky(true)}
         >
-          En Çok Yağış Kaybedenler
-        </button>
-        <button
-          type="button"
-          className={`jump-link ${sortBy === 'tempDelta' ? 'is-selected' : ''}`}
-          onClick={() => setSortBy('tempDelta')}
-        >
-          En Hızlı Isınanlar
-        </button>
-        <button
-          type="button"
-          className={`jump-link ${sortBy === 'waterStress' ? 'is-selected' : ''}`}
-          onClick={() => setSortBy('waterStress')}
-        >
-          En Yüksek BM Su Stresi
+          Sadece Yüksek Riskli Bölgeler
         </button>
       </div>
 
-      {/* Ana CMIP5 Bölgesel Kuraklık Tablosu */}
       <div className="table-scroll-wrap">
         <table className="unigrid-data-table">
           <thead>
             <tr>
-              <th>IPCC Bölgesi</th>
-              <th className="num-col">1986–2005 Baz Yağış</th>
-              <th className="num-col">CMIP5 Sıcaklık (tas)</th>
-              <th className="num-col">CMIP5 Yağış (pr)</th>
-              <th>Net Kuraklık Su Dengesi</th>
-              <th className="num-col">Model Uyumu</th>
-              <th>BM Su Stresi</th>
+              <th>Bölge ve Ülkeler</th>
+              <th>Sıcaklık ve Yağmur</th>
+              <th>Kuraklık Durumu</th>
+              <th>Su Sıkıntısı</th>
               <th>Harita</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(({ region, pt, futureStress }) => {
-              const barPct = Math.min(100, Math.round((Math.abs(pt.droughtBalancePct) / 30) * 100));
-              const isDrying = pt.droughtBalancePct < 0;
+              const status = getPlainDroughtLabel(pt.droughtBalancePct);
+              const barPct = Math.min(100, Math.max(8, Math.round(Math.abs(pt.droughtBalancePct) * 3.3)));
+              const isDrying = pt.droughtBalancePct < -2;
+
               return (
                 <tr key={region.code}>
                   <td>
                     <div className="reg-cell-title">
                       <strong>{region.nameTr}</strong>
-                      <span>
-                        Kod: {region.cmip5Column} — {region.subtitleTr}
-                      </span>
+                      <span>{region.subtitleTr}</span>
                     </div>
                   </td>
-                  <td className="num-col">{region.basePrecipMmYear} mm/yıl</td>
-                  <td className="num-col">+{pt.tempDeltaC.toFixed(2)}°C</td>
-                  <td className={`num-col ${pt.precipChangePct < -3 ? 'text-red' : ''}`}>
-                    {fmtSigned(pt.precipChangePct)}
+                  <td>
+                    <strong>+{pt.tempDeltaC.toFixed(1)}°C</strong> ·{' '}
+                    <span className={pt.precipChangePct < -3 ? 'text-red' : ''}>
+                      {formatRainSimple(pt.precipChangePct)}
+                    </span>
                   </td>
                   <td>
                     <div className="inline-bar-cell">
-                      <strong className={isDrying ? 'text-red' : 'text-green'}>
-                        {fmtSigned(pt.droughtBalancePct)}
-                      </strong>
+                      <strong className={isDrying ? 'text-red' : ''}>{status.label}</strong>
                       <div className="mini-bar-track">
                         <div
                           className="mini-bar-fill"
                           style={{
-                            width: `${Math.max(4, barPct)}%`,
+                            width: `${barPct}%`,
                             backgroundColor: isDrying ? '#D8291C' : '#1F8A70',
                           }}
                         />
                       </div>
                     </div>
                   </td>
-                  <td className="num-col">
-                    {pt.dryingAgreementCount} / {pt.modelCount}
-                  </td>
                   <td>
-                    <strong>%{futureStress}</strong>{' '}
-                    <span className="muted-tag">({getStressCategoryTr(futureStress)})</span>
+                    <strong>{getStressCategoryTr(futureStress)}</strong>
                   </td>
                   <td>
                     <button
@@ -238,7 +168,7 @@ export function Cmip5DroughtTable({
                       className="table-action-link"
                       onClick={() => onFocusRegionOnGlobe(region.code, region.center)}
                     >
-                      Küreye Git →
+                      Göster →
                     </button>
                   </td>
                 </tr>

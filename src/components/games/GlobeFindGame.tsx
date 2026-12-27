@@ -18,9 +18,9 @@ const QUESTIONS: GlobeQuestion[] = [
     targetNameTr: 'Türkiye',
     targetCoords: [35.0, 39.0],
     clue:
-      'Üç tarafı denizlerle çevrili olmasına rağmen kişi başı yıllık suyu ~1.310 m³ sınırına inen; BM ve CMIP5 projeksiyonlarına göre 2040’a doğru "su fakirliği" (1.000 m³ altı) eşiğine yaklaşan ve iç havzasında obruklar oluşan ülke.',
+      'Üç tarafı denizlerle çevrili olmasına rağmen kişi başı su miktarı hızla azalan; 2040’a doğru "su fakirliği" sınırına yaklaşan ve iç ovalarında yeraltı suyu çekimi yüzünden dev obruklar oluşan ülke.',
     revealNote:
-      'CMIP5 (20/20 model) Akdeniz kuşağında yağışların -%16.9, net su dengesinin ise -%29.9 daralacağını gösteriyor.',
+      'Önlem alınmazsa Türkiye ve çevresinde yağmurlar yaklaşık %17, kullanılabilir su dengesi ise %30 azalacak.',
   },
   {
     targetIso: '152',
@@ -29,14 +29,14 @@ const QUESTIONS: GlobeQuestion[] = [
     clue:
       'Güney Amerika’nın Pasifik kıyısı boyunca uzanan; 2010’dan beri süren mega-kuraklık ve And buzullarının erimesiyle başkentinde su kesintisi planları hazırlanan ülke.',
     revealNote:
-      'CMIP5 modellerinin tamamında (20/20) Şili yağışları yüzyıl sonuna kadar -%12.1 azalıyor.',
+      'Şili kuşağında yağmurların yüzyıl sonuna kadar yaklaşık %12 daha azalması bekleniyor.',
   },
   {
     targetIso: '818',
     targetNameTr: 'Mısır',
     targetCoords: [30.8, 26.8],
     clue:
-      'Tatlı suyunun %95’inden fazlasını tek bir nehirden karşılayan; BM 2050 raporlarında hem yüksek baraj buharlaşması hem de deltasının deniz suyuyla tuzlanması açısından en kırılgan gösterilen Kuzey Afrika ülkesi.',
+      'Tatlı suyunun %95’inden fazlasını tek bir nehirden karşılayan; hem baraj buharlaşması hem de verimli tarım deltasının deniz suyuyla tuzlanması tehlikesi yaşayan Kuzey Afrika ülkesi.',
     revealNote:
       'Kişi başı doğal su arzı yılda 500 m³ (mutlak su kıtlığı) sınırının altında seyrediyor.',
   },
@@ -47,7 +47,7 @@ const QUESTIONS: GlobeQuestion[] = [
     clue:
       'Dünyanın en büyük zeytinyağı üreticisi olan; Katalonya ve Endülüs barajlarının %20’nin altına düşmesiyle tarımsal ve kentsel su kısıtlamaları uygulayan Avrupa ülkesi.',
     revealNote:
-      'BM UNCCD raporlarına göre İber Yarımadası Avrupa kıtasında çölleşme riskinin en yüksek olduğu bölgedir.',
+      'İber Yarımadası Avrupa kıtasında çölleşme tehlikesinin en yüksek olduğu bölgedir.',
   },
   {
     targetIso: '356',

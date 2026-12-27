@@ -9,17 +9,17 @@ import type { ForecastHorizon, MetricKey } from '../../types/climate';
 interface DetectiveRound {
   regionCode: string;
   countryIso: string;
-  regionTitle: string;
+  topicTitle: string;
   metricKey: MetricKey;
   horizon: ForecastHorizon;
   question: string;
-  anchorText: string;
+  hintText: string;
   min: number;
   max: number;
   step: number;
   defaultGuess: number;
   actualValue: number;
-  unit: string;
+  formatLabel: (v: number) => string;
   explanation: string;
 }
 
@@ -27,92 +27,92 @@ const ROUNDS: DetectiveRound[] = [
   {
     regionCode: 'UN2050',
     countryIso: '792',
-    regionTitle: 'BM UNCCD 2050 Küresel Kuraklık Tahmini',
+    topicTitle: '2050 Dünya Nüfusu ve Kuraklık',
     metricKey: 'waterStress',
     horizon: '2050',
     question:
-      'Birleşmiş Milletler (UNCCD "Drought in Numbers") raporuna göre 2050 yılında dünya nüfusunun yüzde kaçı kuraklıktan doğrudan etkilenecek?',
-    anchorText: 'İpucu: Bugün yaklaşık 2.3 milyar insan (~%29) su stresi altında yaşıyor.',
+      'Birleşmiş Milletler raporuna göre 2050 yılında dünyadaki her 100 kişiden kaçı kuraklıktan etkilenecek?',
+    hintText: 'İpucu: Bugün her 100 kişiden yaklaşık 29’u su sıkıntısı çekiyor.',
     min: 20,
-    max: 95,
+    max: 100,
     step: 1,
     defaultGuess: 50,
     actualValue: 75,
-    unit: '%',
+    formatLabel: (v) => `100 kişiden ${Math.round(v)}’i`,
     explanation:
-      'BM UNCCD raporuna göre önlem alınmazsa 2050 yılına gelindiğinde dünya nüfusunun %75’inden fazlası (her 4 kişiden 3’ü) kuraklıktan etkilenecek ve 4.8–5.7 milyar insan yılda en az bir ay şiddetli su kıtlığı yaşayacak.',
+      'Birleşmiş Milletler tahminine göre 2050 yılında dünyadaki her 100 kişiden 75’i (yani nüfusun dörtte üçü) kuraklıktan doğrudan etkilenecek.',
   },
   {
-    regionCode: 'MED',
+    regionCode: 'MED_RAIN',
     countryIso: '792',
-    regionTitle: 'Türkiye ve Akdeniz Havzası (CMIP5 · RCP 8.5)',
+    topicTitle: 'Türkiye ve Akdeniz Yağmurları',
     metricKey: 'precipChange',
     horizon: '2085',
     question:
-      'IPCC-WG1/Atlas CMIP5 (20 model medyanı) verisine göre yüksek emisyon senaryosunda yüzyıl sonunda (2085) Akdeniz ve Anadolu’da yıllık toplam yağış yüzde kaç azalır?',
-    anchorText: 'İpucu: 1986–2005 baz yağışı 475 mm/yıl; 2050 ortasında kayıp -%6.6 seviyesindedir.',
-    min: -30,
-    max: 5,
-    step: 0.5,
-    defaultGuess: -9,
-    actualValue: -16.9,
-    unit: '%',
+      'Önlem alınmazsa yüzyıl sonunda Türkiye’nin de içinde bulunduğu Akdeniz kuşağında yağmurlar yüzde kaç azalacak?',
+    hintText: 'İpucu: 2050 yılında bile yağmurlarda yaklaşık %7 düşüş bekleniyor.',
+    min: 0,
+    max: 35,
+    step: 1,
+    defaultGuess: 10,
+    actualValue: 17,
+    formatLabel: (v) => `%${Math.round(v)} azalır`,
     explanation:
-      'IPCC-WG1/Atlas CMIP5_pr_land veri setindeki 20 modelin medyanına göre Akdeniz yağışı -%16.9 düşer; bu, dünya üzerindeki en keskin bölgesel yağış kaybıdır.',
+      'İklim modellerine göre Akdeniz ve Anadolu’da yıllık yağmurlar yaklaşık %17 azalacak. Bu oran dünyadaki en sert yağış kaybıdır.',
   },
   {
-    regionCode: 'MED',
+    regionCode: 'MED_LOSS',
     countryIso: '792',
-    regionTitle: 'Akdeniz Buharlaşma ve Su Dengesi Kaybı (CMIP5)',
+    topicTitle: 'Sıcaklık ve Buharlaşma Etkisi',
     metricKey: 'droughtBalance',
     horizon: '2085',
     question:
-      'Aynı dönemde Akdeniz’de +4.0°C sıcaklık artışı buharlaşmayı da büyütünce net su dengesi (yağış eksi buharlaşma) yüzde kaç düşer?',
-    anchorText: 'İpucu: Sadece yağış kaybı -%16.9’du; üzerine +4.02°C ısınmanın buharlaşma etkisini ekle.',
-    min: -40,
-    max: 0,
-    step: 0.5,
-    defaultGuess: -18,
-    actualValue: -29.9,
-    unit: '%',
+      'Yağmurun azalmasına ek olarak hava +4°C daha ısınıp barajlardaki suyu buharlaştırdığında Akdeniz’in toplam su dengesi yüzde kaç kayıp yaşar?',
+    hintText: 'İpucu: Sadece yağmur kaybı %17’ydi; sıcaklığın buharlaştırdığı suyu da üzerine ekle.',
+    min: 0,
+    max: 45,
+    step: 1,
+    defaultGuess: 20,
+    actualValue: 30,
+    formatLabel: (v) => `%${Math.round(v)} su kaybı`,
     explanation:
-      '20 CMIP5 modelinin tamamı (20/20) kuraklaşmada hemfikirdir: -%16.9 yağış düşüşü ile +4.02°C ısınmanın yarattığı buharlaşma birleştiğinde havza su dengesi -%29.9 daralır.',
+      'Azalan yağmur ile kavurucu sıcakların yarattığı buharlaşma birleştiğinde bölgedeki kullanılabilir su dengesi yaklaşık %30 daralır.',
   },
   {
-    regionCode: 'SWS',
-    countryIso: '152',
-    regionTitle: 'Orta Şili ve Batı Andlar (CMIP5 · RCP 8.5)',
-    metricKey: 'precipChange',
-    horizon: '2085',
+    regionCode: 'UN2030_MIG',
+    countryIso: '818',
+    topicTitle: '2030 Su Göçü Riski',
+    metricKey: 'waterStress',
+    horizon: '2030',
     question:
-      'Güney Yarımküre’nin mega-kuraklık merkezi Şili’de (SWS) CMIP5 modellerine göre yüzyıl sonunda yıllık yağış yüzde kaç azalır?',
-    anchorText: 'İpucu: 2050 yılında orta senaryoda bile yağış kaybı -%6.0 düzeyindedir.',
-    min: -25,
-    max: 5,
-    step: 0.5,
-    defaultGuess: -8,
-    actualValue: -12.1,
-    unit: '%',
+      'Birleşmiş Milletler’e göre 2030 yılına kadar kaç milyon insan ağır kuraklık yüzünden yaşadığı yeri terk etme riskiyle karşılaşacak?',
+    hintText: 'İpucu: Türkiye nüfusunun (85 milyon) birkaç katını düşün.',
+    min: 100,
+    max: 1000,
+    step: 25,
+    defaultGuess: 350,
+    actualValue: 700,
+    formatLabel: (v) => `${Math.round(v)} milyon kişi`,
     explanation:
-      'CMIP5_pr_land medyanına göre Şili kuşağında yağışlar -%12.1 azalırken +3.74°C ısınmayla birlikte net kuraklık su açığı -%23’e ulaşır.',
+      'Birleşmiş Milletler raporlarına göre 2030’a kadar yaklaşık 700 milyon insan şiddetli su kıtlığı nedeniyle göç riskiyle karşı karşıya.',
   },
   {
-    regionCode: 'SAF',
-    countryIso: '710',
-    regionTitle: 'Güney Afrika Kuşağı (CMIP5 · RCP 8.5)',
-    metricKey: 'droughtBalance',
-    horizon: '2085',
+    regionCode: 'UN2040_CHILD',
+    countryIso: '356',
+    topicTitle: '2040 Çocuklar ve Su Kıtlığı',
+    metricKey: 'waterStress',
+    horizon: '2040',
     question:
-      'Cape Town "Sıfır Günü" su krizinin yaşandığı Güneybatı Afrika’da (WSAF) +4.28°C ısınma ve yağış kaybıyla net su dengesi yüzde kaç geriler?',
-    anchorText: 'İpucu: 2050 yılında mevcut eğilimle su dengesi kaybı -%8.3’tür.',
-    min: -35,
-    max: 0,
-    step: 0.5,
-    defaultGuess: -14,
-    actualValue: -22.8,
-    unit: '%',
+      '2040 yılında dünyadaki her 100 çocuktan kaçı aşırı su kıtlığı yaşanan bölgelerde büyüyecek?',
+    hintText: 'İpucu: UNICEF bu oranı "her 4 çocuktan 1’i" düzeyinde uyarıyor.',
+    min: 5,
+    max: 60,
+    step: 1,
+    defaultGuess: 15,
+    actualValue: 25,
+    formatLabel: (v) => `100 çocuktan ${Math.round(v)}’i`,
     explanation:
-      'CMIP5 modellerinin 20’sinin tamamında Güney Afrika kuraklaşır: -%9.1 yağış düşüşü ve +4.28°C karasal ısınma net su bütçesini -%22.8 eritir.',
+      'UNICEF ve BM tahminlerine göre 2040 yılında dünyadaki her 4 çocuktan 1’i (%25) aşırı yüksek su sıkıntısı çeken bölgelerde yaşayacak.',
   },
 ];
 
@@ -132,12 +132,6 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
   const [saved, setSaved] = useState(false);
 
   const round = ROUNDS[roundIdx];
-
-  const formatVal = (val: number) => {
-    if (round.regionCode === 'UN2050') return `%${Math.round(val)}`;
-    const sign = val > 0 ? '+' : '';
-    return `${sign}${val.toFixed(1)}%`;
-  };
 
   const handleLockGuess = async () => {
     if (revealed) return;
@@ -176,10 +170,10 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
     if (saved) return;
     await submitGameScore({
       gameId: 'detective',
-      playerAlias: alias || 'Gözlemci',
+      playerAlias: alias || 'Oyuncu',
       score: totalScore,
       roundsCompleted: ROUNDS.length,
-      summaryNote: `CMIP5 & BM gelecek tahmini skoru: ${totalScore}/500`,
+      summaryNote: `Gelecek Tahmini skoru: ${totalScore}/500`,
     });
     setSaved(true);
     onScoreSaved();
@@ -197,33 +191,32 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
   };
 
   const barWidthPct = (val: number) => {
-    const maxMag = Math.max(Math.abs(round.min), Math.abs(round.max));
-    return Math.max(4, Math.min(100, (Math.abs(val) / maxMag) * 100));
+    return Math.max(5, Math.min(100, ((val - round.min) / (round.max - round.min)) * 100));
   };
 
   return (
     <div className="swiss-game-panel">
       <div className="game-intro-row">
         <div>
-          <h2>İklim Dedektifi (BM &amp; CMIP5 Gelecek Sınavı)</h2>
+          <h2>Gelecek Tahmini</h2>
           <p>
-            2050 ve yüzyıl sonu kuraklık tahminlerini kaydırıcıyla işaretle; gerçek{' '}
-            <strong>BM UNCCD</strong> ve <strong>IPCC CMIP5</strong> verileriyle karşılaştır.
+            Kaydırıcıyı hareket ettirerek kuraklığın gelecekte nereye varacağını tahmin et, gerçek rapor
+            sonucuyla karşılaştır.
           </p>
         </div>
         <div className="round-counter">
-          {finished ? `Toplam: ${totalScore} / 500` : `Soru ${roundIdx + 1} / ${ROUNDS.length} · Puan: ${totalScore}`}
+          {finished ? `Toplam: ${totalScore} / 500` : `Soru ${roundIdx + 1} / ${ROUNDS.length}`}
         </div>
       </div>
 
       {!finished ? (
         <div className="decision-card">
-          <div className="card-year-tag">{round.regionTitle}</div>
+          <div className="card-year-tag">{round.topicTitle}</div>
           <h3>{round.question}</h3>
-          <p className="hint-line">{round.anchorText}</p>
+          <p className="hint-line">{round.hintText}</p>
 
           <div className="slider-zone">
-            <div className="slider-live-value">{formatVal(guess)}</div>
+            <div className="slider-live-value">{round.formatLabel(guess)}</div>
             <input
               type="range"
               min={round.min}
@@ -235,20 +228,19 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
               className="swiss-slider"
             />
             <div className="slider-scale-labels">
-              <span>{formatVal(round.min)}</span>
-              <span>{formatVal(round.max)}</span>
+              <span>{round.formatLabel(round.min)}</span>
+              <span>{round.formatLabel(round.max)}</span>
             </div>
           </div>
 
           {!revealed ? (
             <button type="button" className="swiss-btn swiss-btn-solid" onClick={handleLockGuess}>
-              Tahmini Kilitle ve Raporu Aç
+              Tahminimi Kontrol Et
             </button>
           ) : (
             <div className="reveal-comparison-box">
               <div className="reveal-score-head">
-                <strong>Bu Turdan +{roundScore} Puan</strong>
-                <span>Sapma: {Math.abs(guess - round.actualValue).toFixed(1)} {round.unit}</span>
+                <strong>+{roundScore} Puan Kazandın</strong>
               </div>
 
               <div className="comp-bars">
@@ -257,55 +249,55 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
                   <div className="comp-track">
                     <div className="comp-fill fill-dark" style={{ width: `${barWidthPct(guess)}%` }} />
                   </div>
-                  <strong className="comp-num">{formatVal(guess)}</strong>
+                  <strong className="comp-num">{round.formatLabel(guess)}</strong>
                 </div>
 
                 {communityStat && (
                   <div className="comp-row">
-                    <span className="comp-name">Oyuncu Ortalaması ({communityStat.sampleCount} kişi)</span>
+                    <span className="comp-name">Diğer Oyuncular</span>
                     <div className="comp-track">
                       <div
                         className="comp-fill fill-gray"
                         style={{ width: `${barWidthPct(communityStat.avgPredicted)}%` }}
                       />
                     </div>
-                    <strong className="comp-num">{formatVal(communityStat.avgPredicted)}</strong>
+                    <strong className="comp-num">{round.formatLabel(communityStat.avgPredicted)}</strong>
                   </div>
                 )}
 
                 <div className="comp-row">
-                  <span className="comp-name">Resmî Rapor Verisi</span>
+                  <span className="comp-name">Gerçek Rapor Verisi</span>
                   <div className="comp-track">
                     <div
                       className="comp-fill fill-red"
                       style={{ width: `${barWidthPct(round.actualValue)}%` }}
                     />
                   </div>
-                  <strong className="comp-num text-red">{formatVal(round.actualValue)}</strong>
+                  <strong className="comp-num text-red">{round.formatLabel(round.actualValue)}</strong>
                 </div>
               </div>
 
               <p className="reveal-explanation">{round.explanation}</p>
 
               <button type="button" className="swiss-btn swiss-btn-solid" onClick={handleNext}>
-                {roundIdx + 1 >= ROUNDS.length ? 'Sonucu Gör →' : 'Sıradaki Soru →'}
+                {roundIdx + 1 >= ROUNDS.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}
               </button>
             </div>
           )}
         </div>
       ) : (
         <div className="decision-card result-card">
-          <div className="card-year-tag">5 SORU TAMAMLANDI</div>
-          <h3>Toplam Doğruluk Skorun: {totalScore} / 500</h3>
+          <div className="card-year-tag">OYUN BİTTİ</div>
+          <h3>Toplam Skorun: {totalScore} / 500</h3>
           <p>
-            BM kuraklık raporları ve CMIP5 projeksiyonları aynı noktaya işaret ediyor: Yağış kaybı tek başına küçük
-            görünse bile sıcaklık artışıyla birleşen buharlaşma su bütçesini hızla eritiyor.
+            Gelecek tahminleri kesin bir kader değil; su israfını önlemek ve emisyonları düşürmek bu tabloyu
+            değiştirebilir.
           </p>
 
           <div className="score-submit-row">
             <input
               type="text"
-              placeholder="Adın veya Rumuz (opsiyonel)"
+              placeholder="Adın (isteğe bağlı)"
               value={alias}
               onChange={(e) => setAlias(e.target.value)}
               disabled={saved}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Cmip5DroughtTable } from './components/Cmip5DroughtTable';
 import { CountryInspector } from './components/CountryInspector';
 import { GamesHub } from './components/GamesHub';
@@ -6,7 +6,7 @@ import { Globe3D } from './components/Globe3D';
 import { HOTSPOT_PRESETS, resolveCountryClimate } from './data/ipccRegions';
 import {
   HORIZON_ORDER,
-  RCP_SCENARIOS,
+  SIMPLE_SCENARIOS,
   UN_FORECAST_TIMELINE,
 } from './data/unDroughtReports';
 import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from './types/climate';
@@ -16,6 +16,8 @@ import { loadWorldCountries, type CountryFeatureItem } from './utils/worldGeo';
 type MainTab = 'atlas' | 'table' | 'games';
 
 const DEFAULT_TURKEY = resolveCountryClimate('792', 'Turkey', [35.0, 39.0]);
+
+const SIMPLE_SHORTCUTS = HOTSPOT_PRESETS.slice(0, 7);
 
 export function App() {
   const [activeTab, setActiveTab] = useState<MainTab>('atlas');
@@ -46,7 +48,6 @@ export function App() {
     };
   }, []);
 
-  // BM Gelecek Tahmini Zaman Çizelgesi Oynatıcı (2025 -> 2030 -> 2040 -> 2050 -> 2085)
   useEffect(() => {
     if (!autoPlayTimeline) return;
     const timer = window.setInterval(() => {
@@ -54,13 +55,9 @@ export function App() {
         const idx = HORIZON_ORDER.indexOf(prev);
         return HORIZON_ORDER[(idx + 1) % HORIZON_ORDER.length];
       });
-    }, 2200);
+    }, 2300);
     return () => window.clearInterval(timer);
   }, [autoPlayTimeline]);
-
-  const sortedCountriesForSelect = useMemo(() => {
-    return [...countries].sort((a, b) => a.data.nameTr.localeCompare(b.data.nameTr, 'tr'));
-  }, [countries]);
 
   const handleSelectHotspot = (isoNumeric: string, coords: [number, number]) => {
     const found = countries.find((c) => c.isoNumeric === isoNumeric);
@@ -68,19 +65,9 @@ export function App() {
     setFocusCoords([coords[0], coords[1]]);
   };
 
-  const handleDropdownCountry = (isoNumeric: string) => {
-    const found = countries.find((c) => c.isoNumeric === isoNumeric);
-    if (found) {
-      setSelectedCountry(found.data);
-      setFocusCoords([...found.data.centroid]);
-    }
-  };
-
   const handleFocusRegionFromTable = (regionCode: string, center: [number, number]) => {
     const matchingCountry = countries.find((c) => c.data.region.code === regionCode);
-    if (matchingCountry) {
-      setSelectedCountry(matchingCountry.data);
-    }
+    if (matchingCountry) setSelectedCountry(matchingCountry.data);
     setFocusCoords([center[0], center[1]]);
     setActiveTab('atlas');
   };
@@ -90,11 +77,11 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Vignelli Unigrid Siyah Üst Şerit */}
+      {/* Sade Siyah Üst Başlık */}
       <header className="unigrid-topbar">
         <div className="topbar-brand">
           <h1>Kuraklık Atlası</h1>
-          <span>IPCC CMIP5 Verileri &amp; BM Gelecek Kuraklık Projeksiyonu</span>
+          <span>Dünyanın Su Geleceği</span>
         </div>
 
         <nav className="topbar-nav" aria-label="Ana menü">
@@ -103,14 +90,14 @@ export function App() {
             className={`topbar-link ${activeTab === 'atlas' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('atlas')}
           >
-            3B Gelecek Haritası
+            3B Dünya Haritası
           </button>
           <button
             type="button"
             className={`topbar-link ${activeTab === 'table' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('table')}
           >
-            Kuraklık Tablosu
+            Bölgeler Özeti
           </button>
           <button
             type="button"
@@ -125,26 +112,10 @@ export function App() {
       {activeTab === 'atlas' && (
         <main className="atlas-workspace">
           <div className="atlas-viewport-col">
-            {/* Üst Kontrol Şeridi: Gösterge + Gelecek Yılı + Emisyon Senaryosu */}
+            {/* Ferah, Anlaşılır Tek Satır Kontrol Çubuğu */}
             <div className="unigrid-controls-bar">
               <div className="control-group">
-                <span className="control-title">Gösterge:</span>
-                <div className="unigrid-btn-strip">
-                  {(['droughtBalance', 'precipChange', 'waterStress'] as MetricKey[]).map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`strip-btn ${metric === key ? 'is-active-black' : ''}`}
-                      onClick={() => setMetric(key)}
-                    >
-                      {METRIC_META[key].shortTitleTr}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="control-group">
-                <span className="control-title">BM Gelecek Yılı:</span>
+                <span className="control-title">Yıl:</span>
                 <div className="unigrid-btn-strip">
                   {HORIZON_ORDER.map((h) => (
                     <button
@@ -165,57 +136,56 @@ export function App() {
                   className="strip-action-btn"
                   onClick={() => setAutoPlayTimeline((v) => !v)}
                 >
-                  {autoPlayTimeline ? 'Durdur' : 'Geleceği Oynat'}
+                  {autoPlayTimeline ? 'Durdur' : 'Yılları Oynat'}
                 </button>
               </div>
 
               <div className="control-group">
-                <select
-                  aria-label="Emisyon senaryosu"
-                  value={scenario}
-                  onChange={(e) => setScenario(e.target.value as RcpScenario)}
-                  className="unigrid-select"
-                >
-                  {RCP_SCENARIOS.map((sc) => (
-                    <option key={sc.id} value={sc.id}>
-                      {sc.shortLabel}
-                    </option>
+                <span className="control-title">Senaryo:</span>
+                <div className="unigrid-btn-strip">
+                  {SIMPLE_SCENARIOS.map((sc) => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      className={`strip-btn ${scenario === sc.id ? 'is-active-black' : ''}`}
+                      onClick={() => setScenario(sc.id)}
+                      title={sc.descTr}
+                    >
+                      {sc.labelTr}
+                    </button>
                   ))}
-                </select>
+                </div>
+              </div>
 
-                <select
-                  aria-label="Ülke seçin"
-                  value={selectedCountry.isoNumeric}
-                  onChange={(e) => handleDropdownCountry(e.target.value)}
-                  className="unigrid-select"
-                >
-                  {sortedCountriesForSelect.map((item) => (
-                    <option key={item.isoNumeric} value={item.isoNumeric}>
-                      {item.data.nameTr}
-                    </option>
+              <div className="control-group">
+                <span className="control-title">Harita:</span>
+                <div className="unigrid-btn-strip">
+                  {(['droughtBalance', 'precipChange', 'waterStress'] as MetricKey[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`strip-btn ${metric === key ? 'is-active-black' : ''}`}
+                      onClick={() => setMetric(key)}
+                    >
+                      {METRIC_META[key].shortTitleTr}
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
             </div>
 
-            {/* BM Kuraklık Tahmin Raporu Canlı Gelecek Şeridi */}
+            {/* Tek Cümlelik Yalın BM Gelecek Tahmini Şeridi */}
             <div className="un-map-ticker" aria-live="polite">
               <div className="ticker-left">
                 <span className="ticker-year-badge">{activeMilestone.yearLabel}</span>
                 <strong>{activeMilestone.headlineTr}</strong>
               </div>
-              <div className="ticker-right">
-                <span>{activeMilestone.affectedPopulationStat}</span>
-                <span className="ticker-sep">·</span>
-                <span className="text-red">
-                  <strong>{activeMilestone.displacementOrFoodStat}</strong>
-                </span>
-              </div>
+              <div className="ticker-right text-red">{activeMilestone.badgeStatTr}</div>
             </div>
 
             {/* 3B Dünya Küresi */}
             {loadingGeo ? (
-              <div className="loading-box">Harita verileri yükleniyor...</div>
+              <div className="loading-box">Dünya haritası hazırlanıyor...</div>
             ) : (
               <Globe3D
                 countries={countries}
@@ -228,14 +198,9 @@ export function App() {
               />
             )}
 
-            {/* Alt Renk Ölçeği ve Hızlı Bölge Geçişi */}
+            {/* Sade Alt Renk Anahtarı ve 7 Ülke Kısayolu */}
             <div className="unigrid-bottom-bar">
               <div className="legend-flex">
-                <div className="legend-copy">
-                  <strong>{activeMetricMeta.titleTr}</strong>
-                  <span>{activeMetricMeta.descriptionTr}</span>
-                </div>
-
                 <div className="legend-scale">
                   {activeMetricMeta.bins.map((bin) => (
                     <div key={bin.label} className="scale-item">
@@ -244,20 +209,19 @@ export function App() {
                     </div>
                   ))}
                 </div>
-              </div>
 
-              <div className="quick-jump-row">
-                <span className="control-title">Hızlı Odak:</span>
-                {HOTSPOT_PRESETS.map((spot) => (
-                  <button
-                    key={spot.id}
-                    type="button"
-                    className={`jump-link ${selectedCountry.isoNumeric === spot.isoNumeric ? 'is-selected' : ''}`}
-                    onClick={() => handleSelectHotspot(spot.isoNumeric, spot.coords)}
-                  >
-                    {spot.labelTr}
-                  </button>
-                ))}
+                <div className="quick-jump-inline">
+                  {SIMPLE_SHORTCUTS.map((spot) => (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      className={`jump-link ${selectedCountry.isoNumeric === spot.isoNumeric ? 'is-selected' : ''}`}
+                      onClick={() => handleSelectHotspot(spot.isoNumeric, spot.coords)}
+                    >
+                      {spot.labelTr}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -267,12 +231,8 @@ export function App() {
             metric={metric}
             scenario={scenario}
             horizon={horizon}
-            onSelectHorizon={(h) => {
-              setAutoPlayTimeline(false);
-              setHorizon(h);
-            }}
             onSelectMetric={setMetric}
-            onOpenTable={() => setActiveTab('table')}
+            onJumpToGames={() => setActiveTab('games')}
           />
         </main>
       )}

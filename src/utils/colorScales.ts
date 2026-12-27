@@ -1,15 +1,23 @@
-import type { MetricKey, ResolvedCountryData, RcpScenario, ForecastHorizon } from '../types/climate';
+import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from '../types/climate';
 
 export interface LegendBin {
   label: string;
   color: string;
 }
 
+export const SIMPLE_DROUGHT_BINS: LegendBin[] = [
+  { label: 'Su Bolluğu / Nemli', color: '#4d928b' },
+  { label: 'Dengeli', color: '#e8e5dc' },
+  { label: 'Hafif Kurak', color: '#ebd08d' },
+  { label: 'Kurak', color: '#e2883c' },
+  { label: 'Şiddetli Kuraklık', color: '#c43b1e' },
+  { label: 'Ağır Su Krizi', color: '#6b1109' },
+];
+
 export interface MetricMeta {
   key: MetricKey;
   titleTr: string;
   shortTitleTr: string;
-  unitTr: string;
   descriptionTr: string;
   bins: LegendBin[];
 }
@@ -17,50 +25,35 @@ export interface MetricMeta {
 export const METRIC_META: Record<MetricKey, MetricMeta> = {
   droughtBalance: {
     key: 'droughtBalance',
-    titleTr: 'CMIP5 Su Dengesi / Kuraklık Değişimi (Yağış − Buharlaşma)',
-    shortTitleTr: 'Kuraklık Şiddeti',
-    unitTr: '%',
-    descriptionTr:
-      'IPCC-WG1/Atlas CMIP5 (20 model medyanı) yağış ve sıcaklık verisinden hesaplanan net su dengesi değişimi. Negatif değerler ısınma ve yağış kaybıyla kuraklığın derinleştiğini gösterir.',
-    bins: [
-      { label: '≤ -25% Ağır Kuraklaşma', color: '#6b1109' },
-      { label: '-18%', color: '#ad2616' },
-      { label: '-12%', color: '#d65c25' },
-      { label: '-6%', color: '#e6a657' },
-      { label: '0% Dengeli', color: '#e8e5dc' },
-      { label: '+5% Nem Artışı', color: '#478e87' },
-    ],
+    titleTr: 'Kuraklık Durumu',
+    shortTitleTr: 'Kuraklık',
+    descriptionTr: 'Azalan yağmurlar ve artan sıcaklığın topraktaki suyu ne kadar kuruttuğunu gösterir.',
+    bins: SIMPLE_DROUGHT_BINS,
   },
   precipChange: {
     key: 'precipChange',
-    titleTr: 'CMIP5 Yıllık Yağış Değişimi (pr_land · 1986–2005 Bazına Göre)',
-    shortTitleTr: 'Yağış Değişimi',
-    unitTr: '%',
-    descriptionTr:
-      'IPCC-WG1/Atlas CMIP5_pr_land veri setindeki 20 iklim modelinin bölgesel medyan yağış değişimi (%). Kahve/kırmızı tonlar yağış kaybını, yeşil-mavi tonlar yağış artışını gösterir.',
+    titleTr: 'Yağmur Değişimi',
+    shortTitleTr: 'Yağmurlar',
+    descriptionTr: 'Geçmiş yıllara kıyasla yıllık yağmur miktarının azaldığı (kırmızı) ve arttığı (yeşil) yerler.',
     bins: [
-      { label: '≤ -15% Yağış Kaybı', color: '#7a160c' },
-      { label: '-10%', color: '#bf3a1b' },
-      { label: '-5%', color: '#e08b44' },
-      { label: '0% Değişim Yok', color: '#e8e5dc' },
-      { label: '+6%', color: '#84b5ae' },
-      { label: '≥ +12% Yağış Artışı', color: '#357a73' },
+      { label: 'Daha Yağışlı', color: '#3f857e' },
+      { label: 'Değişim Yok', color: '#e8e5dc' },
+      { label: 'Azalıyor', color: '#e39a4c' },
+      { label: 'Ciddi Kayıp', color: '#c43b1e' },
+      { label: 'Ağır Yağış Kaybı', color: '#6b1109' },
     ],
   },
   waterStress: {
     key: 'waterStress',
-    titleTr: 'BM Gelecek Su Stresi Projeksiyonu (Tüketim / Doğal Arz)',
-    shortTitleTr: 'BM Su Stresi',
-    unitTr: '%',
-    descriptionTr:
-      'BM Dünya Su Gelişim Raporu nüfus/talep projeksiyonu ile CMIP5 su arzı daralmasının birleşik sonucu. %40 üzeri yüksek stres, %100 üzeri yeraltı sularının tükenmesidir.',
+    titleTr: 'Su Sıkıntısı',
+    shortTitleTr: 'Su Sıkıntısı',
+    descriptionTr: 'Şehirlerin ve tarımın kullandığı suyun mevcut doğal suya oranı.',
     bins: [
-      { label: '<%15 Düşük', color: '#e6e3d8' },
-      { label: '%15–30 Orta', color: '#ebd08d' },
-      { label: '%30–50 Riskli', color: '#e29342' },
-      { label: '%50–80 Yüksek', color: '#c8471f' },
-      { label: '%80–100 Kritik', color: '#8f1b12' },
-      { label: '>%100 Tükenme', color: '#4d0a08' },
+      { label: 'Rahat', color: '#e6e3d8' },
+      { label: 'Orta', color: '#ebd08d' },
+      { label: 'Riskli', color: '#e2883c' },
+      { label: 'Yüksek Sıkıntı', color: '#c43b1e' },
+      { label: 'Su Tükeniyor', color: '#630e09' },
     ],
   },
 };
@@ -95,31 +88,28 @@ function interpolateStops(value: number, stops: [number, string][]): string {
 }
 
 const DROUGHT_BAL_STOPS: [number, string][] = [
-  [-28, '#5e0e08'],
-  [-20, '#a82315'],
-  [-13, '#d45a24'],
-  [-6, '#e6a455'],
+  [-26, '#6b1109'],
+  [-18, '#c43b1e'],
+  [-10, '#e2883c'],
+  [-4, '#ebd08d'],
   [0, '#e8e5dc'],
-  [3, '#7db3ac'],
-  [8, '#3d857e'],
+  [5, '#4d928b'],
 ];
 
 const PRECIP_STOPS: [number, string][] = [
-  [-18, '#6e130a'],
-  [-11, '#bc3619'],
-  [-5, '#e08b44'],
+  [-16, '#6b1109'],
+  [-10, '#c43b1e'],
+  [-4, '#e39a4c'],
   [0, '#e8e5dc'],
-  [6, '#84b5ae'],
-  [14, '#357a73'],
+  [8, '#3f857e'],
 ];
 
 const STRESS_STOPS: [number, string][] = [
-  [5, '#e6e3d8'],
-  [20, '#ebd08d'],
-  [38, '#e29342'],
-  [58, '#c8471f'],
-  [82, '#8f1b12'],
-  [105, '#4d0a08'],
+  [10, '#e6e3d8'],
+  [25, '#ebd08d'],
+  [45, '#e2883c'],
+  [75, '#c43b1e'],
+  [100, '#630e09'],
 ];
 
 export function getCountryMetricValue(
@@ -150,21 +140,35 @@ export function getMetricColor(metric: MetricKey, value: number): string {
   }
 }
 
+export function getPlainDroughtLabel(droughtBalancePct: number): {
+  label: string;
+  tone: 'low' | 'mid' | 'high' | 'critical';
+} {
+  if (droughtBalancePct <= -20) return { label: 'Çok Şiddetli Kuraklık', tone: 'critical' };
+  if (droughtBalancePct <= -11) return { label: 'Yüksek Kuraklık', tone: 'high' };
+  if (droughtBalancePct <= -4) return { label: 'Hafif – Orta Kuraklık', tone: 'mid' };
+  if (droughtBalancePct < 2) return { label: 'Dengeli', tone: 'low' };
+  return { label: 'Nem Artışı', tone: 'low' };
+}
+
 export function formatMetricValue(metric: MetricKey, value: number): string {
   switch (metric) {
     case 'droughtBalance':
+      return getPlainDroughtLabel(value).label;
     case 'precipChange':
-      return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
+      if (Math.abs(value) < 1) return 'Değişim yok';
+      return value < 0
+        ? `%${Math.abs(Math.round(value))} daha az yağmur`
+        : `%${Math.round(value)} daha çok yağmur`;
     case 'waterStress':
-      return `%${Math.round(value)}`;
+      return getStressCategoryTr(value);
   }
 }
 
 export function getStressCategoryTr(stressPercent: number): string {
-  if (stressPercent < 15) return 'Düşük';
-  if (stressPercent < 30) return 'Orta';
-  if (stressPercent < 50) return 'Riskli';
-  if (stressPercent < 80) return 'Yüksek Risk';
-  if (stressPercent <= 100) return 'Kritik Seviye';
-  return 'Yeraltı Suyu Tükeniyor';
+  if (stressPercent < 20) return 'Su Rahat';
+  if (stressPercent < 40) return 'Orta Sıkıntı';
+  if (stressPercent < 75) return 'Yüksek Su Sıkıntısı';
+  if (stressPercent <= 100) return 'Kritik Su Krizi';
+  return 'Yeraltı Suları Tükeniyor';
 }

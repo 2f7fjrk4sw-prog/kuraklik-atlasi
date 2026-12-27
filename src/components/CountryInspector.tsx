@@ -1,16 +1,14 @@
-import { RCP_SCENARIOS, UN_FORECAST_TIMELINE } from '../data/unDroughtReports';
+import { SIMPLE_SCENARIOS, UN_FORECAST_TIMELINE } from '../data/unDroughtReports';
 import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from '../types/climate';
-import { formatMetricValue, getStressCategoryTr } from '../utils/colorScales';
-import { WarmingChart } from './WarmingChart';
+import { getPlainDroughtLabel, getStressCategoryTr } from '../utils/colorScales';
 
 interface CountryInspectorProps {
   country: ResolvedCountryData;
   metric: MetricKey;
   scenario: RcpScenario;
   horizon: ForecastHorizon;
-  onSelectHorizon: (h: ForecastHorizon) => void;
   onSelectMetric: (m: MetricKey) => void;
-  onOpenTable: () => void;
+  onJumpToGames: () => void;
 }
 
 export function CountryInspector({
@@ -18,101 +16,128 @@ export function CountryInspector({
   metric,
   scenario,
   horizon,
-  onSelectHorizon,
   onSelectMetric,
-  onOpenTable,
+  onJumpToGames,
 }: CountryInspectorProps) {
   const { cmip5, waterStressPct } = country.getPoint(scenario, horizon);
-  const scenMeta = RCP_SCENARIOS.find((s) => s.id === scenario)!;
+  const scenMeta = SIMPLE_SCENARIOS.find((s) => s.id === scenario)!;
   const milestone = UN_FORECAST_TIMELINE[horizon];
+  const droughtStatus = getPlainDroughtLabel(cmip5.droughtBalancePct);
+
+  // 2085 yılı için Önlem Alınırsa vs Önlem Alınmazsa sade kıyaslaması
+  const goodFuture = country.getPoint('rcp26', '2085');
+  const badFuture = country.getPoint('rcp85', '2085');
+
+  const rainText =
+    Math.abs(cmip5.precipChangePct) < 1
+      ? 'Değişim yok'
+      : cmip5.precipChangePct < 0
+        ? `%${Math.abs(Math.round(cmip5.precipChangePct))} daha az`
+        : `%${Math.round(cmip5.precipChangePct)} daha fazla`;
+
+  const cleanText = (txt: string) =>
+    txt
+      .replace(/BM [A-ZÇĞİÖŞÜa-zçğıöşü()"-]+\s*rapor(lar)?ına göre\s*/gi, '')
+      .replace(/CMIP5\s*\(?20\/20 model\)?\s*/gi, '')
+      .replace(/CMIP5 modellerin(de|in tamamında|e göre)\s*/gi, '');
+
+  const summarySentence = country.countryNoteTr
+    ? cleanText(country.countryNoteTr)
+    : cleanText(country.region.unFutureNoteTr);
 
   return (
-    <aside className="inspector-panel" aria-label="Seçili ülke gelecek kuraklık analizi">
+    <aside className="inspector-panel" aria-label="Seçili ülke özeti">
       <div className="unigrid-heavy-rule" />
 
       <div className="inspector-header">
         <div className="inspector-meta-line">
-          {milestone.yearLabel} ({milestone.windowLabel}) · {scenMeta.shortLabel}
+          {milestone.yearLabel} · {scenMeta.labelTr}
         </div>
         <h2 className="country-title">{country.nameTr}</h2>
-        <p className="region-subtitle">
-          {country.region.nameTr} ({country.region.cmip5Column}) · Baz Yağış:{' '}
-          <strong>{country.region.basePrecipMmYear} mm/yıl</strong>
-        </p>
+        <p className="region-subtitle">{droughtStatus.label}</p>
       </div>
 
-      {/* 3 Ana Gösterge */}
-      <div className="unigrid-metrics-row">
+      {/* 3 Sade ve Büyük Bilgi Satırı */}
+      <div className="simple-facts-list">
         <button
           type="button"
-          className={`unigrid-metric-cell ${metric === 'droughtBalance' ? 'is-active' : ''}`}
+          className={`simple-fact-row ${metric === 'droughtBalance' ? 'is-selected' : ''}`}
           onClick={() => onSelectMetric('droughtBalance')}
         >
-          <span className="cell-label">Kuraklık Dengesi</span>
-          <strong className="cell-number">
-            {formatMetricValue('droughtBalance', cmip5.droughtBalancePct)}
-          </strong>
-          <span className="cell-note">
-            +{cmip5.tempDeltaC.toFixed(1)}°C ısınma etkisi
-          </span>
+          <span className="fact-name">Sıcaklık Artışı</span>
+          <strong className="fact-val">+{cmip5.tempDeltaC.toFixed(1)}°C daha sıcak</strong>
         </button>
 
         <button
           type="button"
-          className={`unigrid-metric-cell ${metric === 'precipChange' ? 'is-active' : ''}`}
+          className={`simple-fact-row ${metric === 'precipChange' ? 'is-selected' : ''}`}
           onClick={() => onSelectMetric('precipChange')}
         >
-          <span className="cell-label">CMIP5 Yağış</span>
-          <strong className="cell-number">
-            {formatMetricValue('precipChange', cmip5.precipChangePct)}
+          <span className="fact-name">Yıllık Yağmurlar</span>
+          <strong className={`fact-val ${cmip5.precipChangePct < -3 ? 'text-red' : ''}`}>
+            {rainText}
           </strong>
-          <span className="cell-note">
-            {cmip5.dryingAgreementCount}/{cmip5.modelCount} model kurak
-          </span>
         </button>
 
         <button
           type="button"
-          className={`unigrid-metric-cell ${metric === 'waterStress' ? 'is-active' : ''}`}
+          className={`simple-fact-row ${metric === 'waterStress' ? 'is-selected' : ''}`}
           onClick={() => onSelectMetric('waterStress')}
         >
-          <span className="cell-label">BM Su Stresi</span>
-          <strong className="cell-number">
-            {formatMetricValue('waterStress', waterStressPct)}
+          <span className="fact-name">Su Durumu</span>
+          <strong className={`fact-val ${waterStressPct >= 75 ? 'text-red' : ''}`}>
+            {getStressCategoryTr(waterStressPct)}
           </strong>
-          <span className="cell-note">{getStressCategoryTr(waterStressPct)}</span>
         </button>
       </div>
 
-      <WarmingChart
-        country={country}
-        metric={metric}
-        scenario={scenario}
-        activeHorizon={horizon}
-        onSelectHorizon={onSelectHorizon}
-      />
+      {/* Tek Paragraf Sade Açıklama */}
+      <div className="simple-summary-box">
+        <h3>Bu Ne Anlama Geliyor?</h3>
+        <p>{summarySentence}</p>
+      </div>
 
-      <div className="unigrid-text-section">
-        <div className="plain-note">
-          <h3>BM 2030–2050 Gelecek Projeksiyonu</h3>
-          <p>{country.region.unFutureNoteTr}</p>
+      {/* İki Gelecek Karşılaştırması: Önlem Alınırsa vs Alınmazsa */}
+      <div className="two-futures-box">
+        <h3>Yüzyıl Sonunda İki Farklı Gelecek</h3>
+
+        <div className="future-bar-group">
+          <div className="future-bar-head">
+            <span>Önlem Alınırsa</span>
+            <strong className="text-green">
+              {getPlainDroughtLabel(goodFuture.cmip5.droughtBalancePct).label}
+            </strong>
+          </div>
+          <div className="future-track">
+            <div
+              className="future-fill fill-green-bar"
+              style={{
+                width: `${Math.min(100, Math.max(10, Math.abs(goodFuture.cmip5.droughtBalancePct) * 3))}%`,
+              }}
+            />
+          </div>
         </div>
 
-        {country.countryNoteTr && (
-          <div className="plain-note">
-            <h3>Ülke Risk Özeti</h3>
-            <p>{country.countryNoteTr}</p>
+        <div className="future-bar-group">
+          <div className="future-bar-head">
+            <span>Önlem Alınmazsa</span>
+            <strong className="text-red">
+              {getPlainDroughtLabel(badFuture.cmip5.droughtBalancePct).label}
+            </strong>
           </div>
-        )}
-
-        <div className="plain-note">
-          <h3>CMIP5 İklim Mekanizması</h3>
-          <p>{country.region.mechanismTr}</p>
+          <div className="future-track">
+            <div
+              className="future-fill fill-red"
+              style={{
+                width: `${Math.min(100, Math.max(10, Math.abs(badFuture.cmip5.droughtBalancePct) * 3))}%`,
+              }}
+            />
+          </div>
         </div>
       </div>
 
-      <button type="button" className="swiss-cta-btn" onClick={onOpenTable}>
-        Tüm CMIP5 Bölgesel Kuraklık Tablosunu Gör →
+      <button type="button" className="swiss-cta-btn" onClick={onJumpToGames}>
+        Mini Oyunlarla Kendini Dene →
       </button>
     </aside>
   );

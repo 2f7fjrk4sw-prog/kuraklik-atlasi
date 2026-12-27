@@ -13,8 +13,8 @@ interface GamesHubProps {
 
 const GAME_NAMES: Record<ActiveGameId, string> = {
   'dam-cards': 'Barajı Kurtar',
-  detective: 'İklim Dedektifi',
-  'globe-find': 'Küre Üzerinde Bul',
+  detective: 'Gelecek Tahmini',
+  'globe-find': 'Ülkeyi Bul',
 };
 
 export function GamesHub({ countries }: GamesHubProps) {
@@ -51,8 +51,8 @@ export function GamesHub({ countries }: GamesHubProps) {
           className={`game-tab-btn ${activeGame === 'detective' ? 'is-active' : ''}`}
           onClick={() => setActiveGame('detective')}
         >
-          <strong>2. İklim Dedektifi</strong>
-          <span>+3.0°C Kuraklık Tahmini</span>
+          <strong>2. Gelecek Tahmini</strong>
+          <span>2050’de Bizi Ne Bekliyor?</span>
         </button>
 
         <button
@@ -62,8 +62,8 @@ export function GamesHub({ countries }: GamesHubProps) {
           className={`game-tab-btn ${activeGame === 'globe-find' ? 'is-active' : ''}`}
           onClick={() => setActiveGame('globe-find')}
         >
-          <strong>3. Küre Üzerinde Bul</strong>
-          <span>3B Dünya Haritasında İpucu Avı</span>
+          <strong>3. Ülkeyi Bul</strong>
+          <span>3B Kürede Kuraklık İpucu Avı</span>
         </button>
       </div>
 
