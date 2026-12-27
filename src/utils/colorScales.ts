@@ -1,4 +1,4 @@
-import type { MetricKey } from '../types/climate';
+import type { MetricKey, ResolvedCountryData, RcpScenario, ForecastHorizon } from '../types/climate';
 
 export interface LegendBin {
   label: string;
@@ -10,54 +10,50 @@ export interface MetricMeta {
   titleTr: string;
   shortTitleTr: string;
   unitTr: string;
-  sourceBadgeTr: string;
   descriptionTr: string;
   bins: LegendBin[];
 }
 
 export const METRIC_META: Record<MetricKey, MetricMeta> = {
-  soilMoisture: {
-    key: 'soilMoisture',
-    titleTr: 'Toprak Nemi Değişimi',
-    shortTitleTr: 'Toprak Nemi',
+  droughtBalance: {
+    key: 'droughtBalance',
+    titleTr: 'CMIP5 Su Dengesi / Kuraklık Değişimi (Yağış − Buharlaşma)',
+    shortTitleTr: 'Kuraklık Şiddeti',
     unitTr: '%',
-    sourceBadgeTr: 'Kaynak: IPCC AR6 İklim Atlası',
     descriptionTr:
-      'Bitki köklerinin bulunduğu topraktaki su kaybını gösterir. Koyu kırmızı ve kahve tonlar tarımsal kuraklığın sertleştiğini ifade eder.',
+      'IPCC-WG1/Atlas CMIP5 (20 model medyanı) yağış ve sıcaklık verisinden hesaplanan net su dengesi değişimi. Negatif değerler ısınma ve yağış kaybıyla kuraklığın derinleştiğini gösterir.',
     bins: [
-      { label: '-20% Çok Kurak', color: '#7a160c' },
-      { label: '-15%', color: '#b52b18' },
-      { label: '-10%', color: '#d96528' },
-      { label: '-5%', color: '#e6a95c' },
-      { label: '0% Değişim Yok', color: '#e8e5dc' },
-      { label: '+3% Daha Nemli', color: '#4d928b' },
+      { label: '≤ -25% Ağır Kuraklaşma', color: '#6b1109' },
+      { label: '-18%', color: '#ad2616' },
+      { label: '-12%', color: '#d65c25' },
+      { label: '-6%', color: '#e6a657' },
+      { label: '0% Dengeli', color: '#e8e5dc' },
+      { label: '+5% Nem Artışı', color: '#478e87' },
     ],
   },
-  cdd: {
-    key: 'cdd',
-    titleTr: 'Kesintisiz Kurak Gün Artışı',
-    shortTitleTr: 'Kurak Gün Sayısı',
-    unitTr: 'gün',
-    sourceBadgeTr: 'Kaynak: IPCC AR6 (Ardışık Kurak Günler)',
+  precipChange: {
+    key: 'precipChange',
+    titleTr: 'CMIP5 Yıllık Yağış Değişimi (pr_land · 1986–2005 Bazına Göre)',
+    shortTitleTr: 'Yağış Değişimi',
+    unitTr: '%',
     descriptionTr:
-      'Yıl içinde hiç yağmur yağmayan en uzun serinin kaç gün uzadığını gösterir. Uzayan kurak seriler barajları kurutur ve yangın riskini büyütür.',
+      'IPCC-WG1/Atlas CMIP5_pr_land veri setindeki 20 iklim modelinin bölgesel medyan yağış değişimi (%). Kahve/kırmızı tonlar yağış kaybını, yeşil-mavi tonlar yağış artışını gösterir.',
     bins: [
-      { label: '0 gün', color: '#cfd8d7' },
-      { label: '+5 gün', color: '#ebd29c' },
-      { label: '+12 gün', color: '#e59e4c' },
-      { label: '+20 gün', color: '#d15a24' },
-      { label: '+28 gün', color: '#a82416' },
-      { label: '+35 gün üzeri', color: '#5e0e0a' },
+      { label: '≤ -15% Yağış Kaybı', color: '#7a160c' },
+      { label: '-10%', color: '#bf3a1b' },
+      { label: '-5%', color: '#e08b44' },
+      { label: '0% Değişim Yok', color: '#e8e5dc' },
+      { label: '+6%', color: '#84b5ae' },
+      { label: '≥ +12% Yağış Artışı', color: '#357a73' },
     ],
   },
   waterStress: {
     key: 'waterStress',
-    titleTr: 'Su Stresi (Tüketim / Mevcut Su)',
-    shortTitleTr: 'Su Stresi',
+    titleTr: 'BM Gelecek Su Stresi Projeksiyonu (Tüketim / Doğal Arz)',
+    shortTitleTr: 'BM Su Stresi',
     unitTr: '%',
-    sourceBadgeTr: 'Kaynak: WRI Aqueduct & İklim Projeksiyonu',
     descriptionTr:
-      'Şehirlerin ve tarımın kullandığı suyun yıllık doğal su kaynağına oranı. %40 üzeri yüksek risk, %100 üzeri yeraltı sularının tükenmesidir.',
+      'BM Dünya Su Gelişim Raporu nüfus/talep projeksiyonu ile CMIP5 su arzı daralmasının birleşik sonucu. %40 üzeri yüksek stres, %100 üzeri yeraltı sularının tükenmesidir.',
     bins: [
       { label: '<%15 Düşük', color: '#e6e3d8' },
       { label: '%15–30 Orta', color: '#ebd08d' },
@@ -98,24 +94,23 @@ function interpolateStops(value: number, stops: [number, string][]): string {
   return stops[stops.length - 1][1];
 }
 
-const SOIL_STOPS: [number, string][] = [
-  [-25, '#631008'],
-  [-18, '#a62415'],
-  [-12, '#d45a24'],
+const DROUGHT_BAL_STOPS: [number, string][] = [
+  [-28, '#5e0e08'],
+  [-20, '#a82315'],
+  [-13, '#d45a24'],
   [-6, '#e6a455'],
   [0, '#e8e5dc'],
-  [2.5, '#7cb3ac'],
-  [5, '#428881'],
+  [3, '#7db3ac'],
+  [8, '#3d857e'],
 ];
 
-const CDD_STOPS: [number, string][] = [
-  [-2, '#9ab8b3'],
-  [0, '#cfd8d7'],
-  [6, '#ebd29c'],
-  [13, '#e59e4c'],
-  [21, '#d15a24'],
-  [29, '#a82416'],
-  [40, '#5e0e0a'],
+const PRECIP_STOPS: [number, string][] = [
+  [-18, '#6e130a'],
+  [-11, '#bc3619'],
+  [-5, '#e08b44'],
+  [0, '#e8e5dc'],
+  [6, '#84b5ae'],
+  [14, '#357a73'],
 ];
 
 const STRESS_STOPS: [number, string][] = [
@@ -127,12 +122,29 @@ const STRESS_STOPS: [number, string][] = [
   [105, '#4d0a08'],
 ];
 
+export function getCountryMetricValue(
+  country: ResolvedCountryData,
+  metric: MetricKey,
+  scenario: RcpScenario,
+  horizon: ForecastHorizon
+): number {
+  const pt = country.getPoint(scenario, horizon);
+  switch (metric) {
+    case 'droughtBalance':
+      return pt.cmip5.droughtBalancePct;
+    case 'precipChange':
+      return pt.cmip5.precipChangePct;
+    case 'waterStress':
+      return pt.waterStressPct;
+  }
+}
+
 export function getMetricColor(metric: MetricKey, value: number): string {
   switch (metric) {
-    case 'soilMoisture':
-      return interpolateStops(value, SOIL_STOPS);
-    case 'cdd':
-      return interpolateStops(value, CDD_STOPS);
+    case 'droughtBalance':
+      return interpolateStops(value, DROUGHT_BAL_STOPS);
+    case 'precipChange':
+      return interpolateStops(value, PRECIP_STOPS);
     case 'waterStress':
       return interpolateStops(value, STRESS_STOPS);
   }
@@ -140,10 +152,9 @@ export function getMetricColor(metric: MetricKey, value: number): string {
 
 export function formatMetricValue(metric: MetricKey, value: number): string {
   switch (metric) {
-    case 'soilMoisture':
+    case 'droughtBalance':
+    case 'precipChange':
       return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
-    case 'cdd':
-      return `${value > 0 ? '+' : ''}${Math.round(value)} gün`;
     case 'waterStress':
       return `%${Math.round(value)}`;
   }

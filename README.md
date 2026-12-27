@@ -1,25 +1,25 @@
 # Kuraklık Atlası
 
-IPCC AR6 (CMIP6) bölgesel kuraklık projeksiyonlarını ve WRI Aqueduct su stresi verilerini etkileşimli 3B Dünya küresi ve üç mini oyun üzerinden sunan web uygulaması. Tasarım dili Massimo Vignelli'nin **Unigrid (Swiss / International Typographic Style)** sistemini temel alır.
+`IPCC-WG1/Atlas` deposundaki **20 CMIP5 küresel iklim modelinin** (`CMIP5_pr_land` & `CMIP5_tas_land`) bölgesel medyanlarını ve **Birleşmiş Milletler (UNCCD *Drought in Numbers*, UN-Water, UNICEF, FAO)** 2030–2085 kuraklık gelecek tahmin raporlarını etkileşimli 3B Dünya küresi, bölgesel kuraklık tablosu ve üç mini oyun üzerinden sunan web uygulaması. Tasarım dili Massimo Vignelli'nin **Unigrid (Swiss / International Typographic Style)** sistemini temel alır.
 
 ## İçerik
 
-1. **3B Küre ve İklim Haritası:** 177 ülke üzerinde *Toprak Nemi Değişimi*, *Kesintisiz Kurak Gün Artışı (CDD)* ve *Su Stresi* katmanlarını `Bugün`, `+1.5°C`, `+2.0°C`, `+3.0°C` ve `+4.0°C` ısınma seviyelerinde karşılaştırma.
-2. **Mini Oyunlar:**
+1. **3B Gelecek Haritası:** 177 ülke üzerinde *CMIP5 Su Dengesi / Kuraklık Şiddeti*, *CMIP5 Yağış Değişimi* ve *BM Gelecek Su Stresi* katmanlarını `Bugün` → `2030` → `2040` → `2050` → `2085` zaman çizelgesi ve `RCP 2.6 / RCP 4.5 / RCP 8.5` emisyon senaryoları boyunca izleme.
+2. **CMIP5 Bölgesel Kuraklık Tablosu:** `scripts/build-cmip5-dataset.mjs` ile doğrudan `IPCC-WG1/Atlas` CSV serilerinden derlenen 1986–2005 baz yağışı, sıcaklık artışı, yağış değişimi, su dengesi kaybı ve 20 model uyum oranı (`X/20 model`) tablosu.
+3. **Mini Oyunlar:**
    - **Barajı Kurtar:** 8 kurak yıl boyunca şebeke kayıp-kaçak, kaçak kuyu ve sulama kararlarıyla baraj doluluğu ile halk memnuniyetini dengede tutma oyunu.
-   - **İklim Dedektifi (+3.0°C Sınavı):** Bölgesel kuraklık şiddetini tahmin edip gerçek IPCC AR6 verisi ve diğer oyuncuların ortalamasıyla kıyaslama oyunu.
+   - **İklim Dedektifi:** BM 2050 kuraklık tahminlerini ve CMIP5 bölgesel kuraklaşma oranlarını kaydırıcıyla tahmin edip resmî rapor verisi ve oyuncu ortalamasıyla kıyaslama oyunu.
    - **Küre Üzerinde Bul:** Kuraklık ipucu verilen ülkeyi 3B Dünya küresini çevirip tıklayarak bulma oyunu.
-3. **Huawei Cloud (`tr-west-1` İstanbul) Sunucusuz Mimari:**
-   - `huawei-cloud/obs/upload-obs-assets.mjs` — Dünya TopoJSON harita verisini Huawei Cloud OBS kovasına yükleme betiği.
-   - `huawei-cloud/apig/apig-openapi.yaml` — Huawei Cloud API Gateway (APIG) OpenAPI şeması.
-   - `huawei-cloud/functiongraph/index.mjs` — Node.js 20 FunctionGraph sunucusuz API işleyicisi.
-   - `huawei-cloud/rds/schema.sql` — VPC içi RDS for PostgreSQL tablo ve topluluk ortalaması görünümü (`v_community_prediction_stats`).
 
-## Geliştirme
+## Veri Güncelleme ve Geliştirme
 
 ```bash
+# IPCC-WG1/Atlas CMIP5 CSV serilerini yeniden indirip derlemek için:
+node scripts/build-cmip5-dataset.mjs
+
+# Uygulamayı çalıştırmak için:
 npm install
 npm run dev
 ```
 
-Canlı Huawei Cloud servislerine bağlamak için `.env.example` dosyasını `.env` olarak kopyalayıp `VITE_HUAWEI_OBS_BASE_URL` ve `VITE_HUAWEI_APIG_BASE_URL` adreslerini tanımlamanız yeterlidir; boş bırakıldığında uygulama otomatik olarak yerel hibrit yedek modunda çalışır.
+Arka planda kullanılan bulut servislerinin mimari özeti için `HUAWEI_CLOUD_MIMARI.md` dosyasına bakabilirsiniz.

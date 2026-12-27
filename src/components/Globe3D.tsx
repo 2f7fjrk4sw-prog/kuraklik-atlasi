@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { geoContains, geoEquirectangular, geoGraticule, geoPath } from 'd3-geo';
 import type { CountryFeatureItem } from '../utils/worldGeo';
-import type { MetricKey, ResolvedCountryData, WarmingLevel } from '../types/climate';
-import { formatMetricValue, getMetricColor } from '../utils/colorScales';
+import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from '../types/climate';
+import { formatMetricValue, getCountryMetricValue, getMetricColor } from '../utils/colorScales';
 
 interface Globe3DProps {
   countries: CountryFeatureItem[];
   metric: MetricKey;
-  warmingLevel: WarmingLevel;
+  scenario: RcpScenario;
+  horizon: ForecastHorizon;
   selectedIso: string;
   focusCoords: [number, number] | null;
   onSelectCountry: (country: ResolvedCountryData, clickedLonLat: [number, number]) => void;
@@ -40,7 +41,8 @@ export function lonLatToVector3(lon: number, lat: number, radius: number): THREE
 export function Globe3D({
   countries,
   metric,
-  warmingLevel,
+  scenario,
+  horizon,
   selectedIso,
   focusCoords,
   onSelectCountry,
@@ -97,7 +99,6 @@ export function Globe3D({
     };
     controls.addEventListener('start', stopAutoFly);
 
-    // Düz, temiz ve gölgesiz kartografik aydınlatma (Swiss Unigrid kontrastı)
     const ambient = new THREE.AmbientLight(0xffffff, 2.05);
     scene.add(ambient);
 
@@ -289,7 +290,6 @@ export function Globe3D({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Saf beyaz zemin üzerinde güçlü kontrast veren koyu arduvaz okyanus
     ctx.fillStyle = '#1b2833';
     ctx.fillRect(0, 0, TEX_WIDTH, TEX_HEIGHT);
 
@@ -299,7 +299,6 @@ export function Globe3D({
 
     const path = geoPath(projection, ctx);
 
-    // İnce geometrik meridyen/paralel ağı
     const graticule = geoGraticule().step([15, 15])();
     ctx.beginPath();
     path(graticule);
@@ -307,7 +306,6 @@ export function Globe3D({
     ctx.lineWidth = 0.8;
     ctx.stroke();
 
-    // Ekvator
     ctx.beginPath();
     path({
       type: 'LineString',
@@ -323,16 +321,10 @@ export function Globe3D({
 
     for (let i = 0; i < countries.length; i++) {
       const item = countries[i];
-      const d = item.data;
       let fill = '#dbd8cf';
 
       if (!neutralColors) {
-        const val =
-          metric === 'soilMoisture'
-            ? d.soilMoisture[warmingLevel]
-            : metric === 'cdd'
-              ? d.cddDelta[warmingLevel]
-              : d.waterStress[warmingLevel];
+        const val = getCountryMetricValue(item.data, metric, scenario, horizon);
         fill = getMetricColor(metric, val);
       } else if (highlightTargetIso && item.isoNumeric === highlightTargetIso) {
         fill = '#1f8a70';
@@ -381,7 +373,7 @@ export function Globe3D({
     }
 
     tex.needsUpdate = true;
-  }, [countries, metric, warmingLevel, selectedIso, hoveredIso, neutralColors, highlightTargetIso]);
+  }, [countries, metric, scenario, horizon, selectedIso, hoveredIso, neutralColors, highlightTargetIso]);
 
   const handleZoom = (factor: number) => {
     const cam = cameraRef.current;
@@ -398,12 +390,7 @@ export function Globe3D({
   };
 
   const getHoverMetricText = (c: ResolvedCountryData) => {
-    const v =
-      metric === 'soilMoisture'
-        ? c.soilMoisture[warmingLevel]
-        : metric === 'cdd'
-          ? c.cddDelta[warmingLevel]
-          : c.waterStress[warmingLevel];
+    const v = getCountryMetricValue(c, metric, scenario, horizon);
     return formatMetricValue(metric, v);
   };
 

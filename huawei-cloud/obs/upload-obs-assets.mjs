@@ -1,9 +1,6 @@
 /**
- * Huawei Cloud OBS (Object Storage Service) Statik Harita & Veri Yükleme Betiği
+ * Huawei Cloud OBS (Object Storage Service) Statik Harita & CMIP5 Veri Yükleme Betiği
  * Bölge: TR-Istanbul (tr-west-1) · Uç Nokta: obs.tr-west-1.myhuaweicloud.com
- *
- * Kullanım:
- *   HUAWEI_AK=xxx HUAWEI_SK=yyy HUAWEI_OBS_BUCKET=kuraklik-atlasi-obs node huawei-cloud/obs/upload-obs-assets.mjs
  */
 
 import crypto from 'node:crypto';
@@ -46,5 +43,11 @@ async function uploadObjectToObs(objectKey, filePath, contentType = 'application
   console.log(`[OBS OK] ${url} (${content.byteLength} bayt)`);
 }
 
-const geoFile = path.resolve('public/obs-bucket/geo/countries-110m.json');
-await uploadObjectToObs('geo/countries-110m.json', geoFile);
+await uploadObjectToObs(
+  'geo/countries-110m.json',
+  path.resolve('public/obs-bucket/geo/countries-110m.json')
+);
+await uploadObjectToObs(
+  'climate/cmip5-ipcc-atlas.json',
+  path.resolve('public/obs-bucket/climate/cmip5-ipcc-atlas.json')
+);

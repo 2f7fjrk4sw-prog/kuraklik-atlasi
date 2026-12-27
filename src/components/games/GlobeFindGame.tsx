@@ -18,27 +18,27 @@ const QUESTIONS: GlobeQuestion[] = [
     targetNameTr: 'Türkiye',
     targetCoords: [35.0, 39.0],
     clue:
-      'Üç tarafı denizlerle çevrili olmasına rağmen kişi başı yıllık kullanılabilir suyu ~1.310 m³ sınırına inen; iç kapalı havzasında aşırı yeraltı suyu çekimi nedeniyle yüzlerce obruk oluşan ülke.',
+      'Üç tarafı denizlerle çevrili olmasına rağmen kişi başı yıllık suyu ~1.310 m³ sınırına inen; BM ve CMIP5 projeksiyonlarına göre 2040’a doğru "su fakirliği" (1.000 m³ altı) eşiğine yaklaşan ve iç havzasında obruklar oluşan ülke.',
     revealNote:
-      'Türkiye Akdeniz kuraklaşma kuşağındadır; +3°C senaryosunda toprak nemi -%18 azalırken kesintisiz kurak günler yaklaşık bir ay uzar.',
+      'CMIP5 (20/20 model) Akdeniz kuşağında yağışların -%16.9, net su dengesinin ise -%29.9 daralacağını gösteriyor.',
   },
   {
     targetIso: '152',
     targetNameTr: 'Şili',
     targetCoords: [-71.0, -33.5],
     clue:
-      'Güney Amerika’nın Pasifik kıyısı boyunca uzanan; 2010’dan beri süren "mega-kuraklık" ve And buzullarının erimesiyle başkentinde su kesintisi planları hazırlanan ülke.',
+      'Güney Amerika’nın Pasifik kıyısı boyunca uzanan; 2010’dan beri süren mega-kuraklık ve And buzullarının erimesiyle başkentinde su kesintisi planları hazırlanan ülke.',
     revealNote:
-      'Orta Şili, IPCC AR6 raporunda Güney Yarımküre’nin en kesin kuraklaşma merkezidir.',
+      'CMIP5 modellerinin tamamında (20/20) Şili yağışları yüzyıl sonuna kadar -%12.1 azalıyor.',
   },
   {
     targetIso: '818',
     targetNameTr: 'Mısır',
     targetCoords: [30.8, 26.8],
     clue:
-      'Tatlı su ihtiyacının %95’inden fazlasını tek bir nehirden karşılayan; hem yüksek baraj buharlaşması hem de verimli deltasının deniz suyuyla tuzlanması tehdidi altındaki Kuzey Afrika ülkesi.',
+      'Tatlı suyunun %95’inden fazlasını tek bir nehirden karşılayan; BM 2050 raporlarında hem yüksek baraj buharlaşması hem de deltasının deniz suyuyla tuzlanması açısından en kırılgan gösterilen Kuzey Afrika ülkesi.',
     revealNote:
-      'Nil Deltası’nda yükselen sıcaklık ve azalan tatlı su akışı tarım topraklarında tuzlanmayı hızlandırıyor.',
+      'Kişi başı doğal su arzı yılda 500 m³ (mutlak su kıtlığı) sınırının altında seyrediyor.',
   },
   {
     targetIso: '724',
@@ -47,16 +47,16 @@ const QUESTIONS: GlobeQuestion[] = [
     clue:
       'Dünyanın en büyük zeytinyağı üreticisi olan; Katalonya ve Endülüs barajlarının %20’nin altına düşmesiyle tarımsal ve kentsel su kısıtlamaları uygulayan Avrupa ülkesi.',
     revealNote:
-      'İber Yarımadası su stresi %66 ile Avrupa’nın en kırılgan tarım havzalarının başında geliyor.',
+      'BM UNCCD raporlarına göre İber Yarımadası Avrupa kıtasında çölleşme riskinin en yüksek olduğu bölgedir.',
   },
   {
-    targetIso: '036',
-    targetNameTr: 'Avustralya',
-    targetCoords: [135.0, -26.0],
+    targetIso: '356',
+    targetNameTr: 'Hindistan',
+    targetCoords: [78.5, 23.0],
     clue:
-      'Murray-Darling nehir havzasında kış yağışları son kırk yılda yapısal olarak düşen; "Milenyum Kuraklığı" ve dev okaliptüs ormanı yangınlarıyla bilinen kıta ülkesi.',
+      'BM 2050 kuraklık raporunda şiddetli su kıtlığı yaşayacak 5 milyara yakın insanın en büyük bölümünü barındıran; milyonlarca sulama kuyusuyla yeraltı akiferleri hızla tükenen Güney Asya ülkesi.',
     revealNote:
-      'Güneybatı Avustralya ve Murray-Darling havzasında +3°C ısınmada kış akışları ağır kayıp yaşıyor.',
+      'Muson toplam yağışı artsa bile aşırı sıcaklar ve nüfus baskısı İndus-Ganj kuşağında kritik yeraltı suyu açığı yaratıyor.',
   },
 ];
 
@@ -147,8 +147,9 @@ export function GlobeFindGame({ countries, onScoreSaved }: GlobeFindGameProps) {
       <div className="globe-find-map">
         <Globe3D
           countries={countries}
-          metric="soilMoisture"
-          warmingLevel="3.0"
+          metric="droughtBalance"
+          scenario="rcp85"
+          horizon="2050"
           selectedIso={pickedCountry?.isoNumeric ?? ''}
           focusCoords={focusCoords}
           onSelectCountry={handleGlobePick}
@@ -195,8 +196,8 @@ export function GlobeFindGame({ countries, onScoreSaved }: GlobeFindGameProps) {
           <div className="pick-result-box">
             <h2>Harita Avı Tamamlandı: {totalScore} / 500</h2>
             <p>
-              Kuraklık yalnızca çöllerin değil; Akdeniz, Şili, Kaliforniya ve Güney Avustralya gibi ılıman tarım
-              kuşaklarının ortak krizi.
+              BM 2050 projeksiyonlarına göre kuraklık yalnızca çöl kuşaklarının değil, Akdeniz’den Şili’ye ve
+              Güney Asya’ya kadar küresel gıda üretim havzalarının ortak geleceğini belirliyor.
             </p>
             <div className="score-submit-stack">
               <input

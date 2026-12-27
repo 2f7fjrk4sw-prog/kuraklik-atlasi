@@ -1,4 +1,4 @@
-import type { MetricKey, WarmingLevel } from '../types/climate';
+import type { ForecastHorizon, MetricKey } from '../types/climate';
 
 export type HuaweiServiceName =
   | 'OBS + CDN'
@@ -21,7 +21,7 @@ export interface CloudRequestLog {
 export interface CommunityPredictionStat {
   regionCode: string;
   metricKey: MetricKey;
-  warmingLevel: WarmingLevel;
+  warmingLevel: ForecastHorizon;
   sampleCount: number;
   avgPredicted: number;
   ipccActual: number;
@@ -45,16 +45,15 @@ const OBS_BASE_URL = (
 ).replace(/\/$/, '');
 const APIG_BASE_URL = (import.meta.env.VITE_HUAWEI_APIG_BASE_URL || '').replace(/\/$/, '');
 
-const STORAGE_SCORES_KEY = 'kuraklik_atlasi_rds_scores_v1';
-const STORAGE_PREDS_KEY = 'kuraklik_atlasi_rds_predictions_v1';
+const STORAGE_SCORES_KEY = 'kuraklik_atlasi_rds_scores_cmip5_v2';
+const STORAGE_PREDS_KEY = 'kuraklik_atlasi_rds_predictions_cmip5_v2';
 
 const SEED_PREDICTIONS: CommunityPredictionStat[] = [
-  { regionCode: 'MED', metricKey: 'cdd', warmingLevel: '3.0', sampleCount: 142, avgPredicted: 18.4, ipccActual: 27 },
-  { regionCode: 'MED', metricKey: 'soilMoisture', warmingLevel: '3.0', sampleCount: 118, avgPredicted: -12.1, ipccActual: -18.1 },
-  { regionCode: 'AMZ', metricKey: 'cdd', warmingLevel: '3.0', sampleCount: 96, avgPredicted: 14.8, ipccActual: 25 },
-  { regionCode: 'SWS', metricKey: 'soilMoisture', warmingLevel: '3.0', sampleCount: 84, avgPredicted: -13.5, ipccActual: -19.7 },
-  { regionCode: 'SAF', metricKey: 'cdd', warmingLevel: '3.0', sampleCount: 79, avgPredicted: 16.2, ipccActual: 25 },
-  { regionCode: 'WNA', metricKey: 'soilMoisture', warmingLevel: '3.0', sampleCount: 91, avgPredicted: -10.4, ipccActual: -14.9 },
+  { regionCode: 'MED', metricKey: 'precipChange', warmingLevel: '2085', sampleCount: 154, avgPredicted: -11.2, ipccActual: -16.9 },
+  { regionCode: 'MED', metricKey: 'droughtBalance', warmingLevel: '2085', sampleCount: 128, avgPredicted: -19.4, ipccActual: -29.9 },
+  { regionCode: 'UN2050', metricKey: 'waterStress', warmingLevel: '2050', sampleCount: 192, avgPredicted: 54.0, ipccActual: 75.0 },
+  { regionCode: 'SWS', metricKey: 'precipChange', warmingLevel: '2085', sampleCount: 97, avgPredicted: -8.5, ipccActual: -12.1 },
+  { regionCode: 'SAF', metricKey: 'droughtBalance', warmingLevel: '2085', sampleCount: 88, avgPredicted: -14.6, ipccActual: -22.8 },
 ];
 
 const SEED_SCORES: GameScoreRecord[] = [
@@ -62,9 +61,9 @@ const SEED_SCORES: GameScoreRecord[] = [
     id: 'seed-1',
     gameId: 'detective',
     playerAlias: 'Anadolu_Gözlemci',
-    score: 435,
+    score: 440,
     roundsCompleted: 5,
-    summaryNote: 'IPCC AR6 +3°C sapma ortalaması: ±3.1 birim',
+    summaryNote: 'CMIP5 & BM 2050 tahmin skoru: 440/500',
     createdAt: '2026-12-26T18:20:00Z',
   },
   {
@@ -73,7 +72,7 @@ const SEED_SCORES: GameScoreRecord[] = [
     playerAlias: 'KonyaHavzası',
     score: 390,
     roundsCompleted: 8,
-    summaryNote: '8 kurak yıl tamamlandı · Baraj %54, Memnuniyet %62',
+    summaryNote: '8 kurak yıl tamamlandı · Baraj %54, Halk %62',
     createdAt: '2026-12-26T19:45:00Z',
   },
   {
@@ -110,17 +109,6 @@ export function getCloudLogs(): CloudRequestLog[] {
   return requestLogs;
 }
 
-export function getHuaweiConfigStatus() {
-  return {
-    region: REGION,
-    obsConfigured: Boolean(OBS_BASE_URL),
-    apigConfigured: Boolean(APIG_BASE_URL),
-    obsTargetDisplay: OBS_BASE_URL || `obs.${REGION}.myhuaweicloud.com → /obs-bucket (Hibrit Yansıma)`,
-    apigTargetDisplay: APIG_BASE_URL || `apig.${REGION}.huaweicloudapis.com → FunctionGraph Hibrit Motoru`,
-    rdsTargetDisplay: `VPC Private Subnet · RDS for PostgreSQL 15 (${REGION})`,
-  };
-}
-
 function readLocalPredictions(): CommunityPredictionStat[] {
   try {
     const raw = localStorage.getItem(STORAGE_PREDS_KEY);
@@ -147,9 +135,6 @@ function readLocalScores(): GameScoreRecord[] {
   }
 }
 
-/**
- * 1. Huawei Cloud OBS (+ CDN) üzerinden 3B Dünya TopoJSON harita varlığını çeker.
- */
 export async function fetchWorldTopoJsonFromObs(): Promise<unknown> {
   const objectKey = 'geo/countries-110m.json';
   const start = performance.now();
@@ -172,7 +157,7 @@ export async function fetchWorldTopoJsonFromObs(): Promise<unknown> {
         return json;
       }
     } catch {
-      // Canlı OBS erişilemezse kesintisiz hibrit yerel OBS yansımasına düşer
+      // Yerel OBS yansımasına düş
     }
   }
 
@@ -186,14 +171,11 @@ export async function fetchWorldTopoJsonFromObs(): Promise<unknown> {
     mode: 'Hibrit Yerel Yedek',
     durationMs: Math.round(performance.now() - start),
     status: res.status,
-    detailTr: 'Dünya TopoJSON harita katmanı yerel OBS yansımasından okundu (177 ülke poligonu)',
+    detailTr: 'Dünya TopoJSON harita katmanı okundu (177 ülke poligonu)',
   });
   return json;
 }
 
-/**
- * 2. Huawei Cloud APIG -> FunctionGraph -> RDS PostgreSQL üzerinden topluluk istatistiklerini ve skorları okur.
- */
 export async function fetchCloudTelemetry(): Promise<{
   predictionStats: CommunityPredictionStat[];
   recentScores: GameScoreRecord[];
@@ -212,7 +194,7 @@ export async function fetchCloudTelemetry(): Promise<{
           mode: 'Huawei Cloud Canlı',
           durationMs: Math.round(performance.now() - start),
           status: res.status,
-          detailTr: 'RDS PostgreSQL topluluk kuraklık tahminleri ve skor tablosu çekildi',
+          detailTr: 'Topluluk kuraklık tahminleri ve skor tablosu çekildi',
         });
         return {
           predictionStats: data.predictionStats ?? [],
@@ -226,27 +208,14 @@ export async function fetchCloudTelemetry(): Promise<{
 
   const predictionStats = readLocalPredictions();
   const recentScores = readLocalScores();
-  emitLog({
-    service: 'FunctionGraph → RDS PostgreSQL',
-    method: 'GET',
-    endpoint: '/api/v1/telemetry',
-    mode: 'Hibrit Yerel Yedek',
-    durationMs: Math.max(4, Math.round(performance.now() - start)),
-    status: 200,
-    detailTr: `v_community_prediction_stats (${predictionStats.length} bölge) ve game_scores (${recentScores.length} kayıt) okundu`,
-  });
-
   return { predictionStats, recentScores };
 }
 
-/**
- * 3. İklim Dedektifi oyunundaki kullanıcı tahminini APIG -> FunctionGraph -> RDS tablosuna yazar.
- */
 export async function submitClimatePrediction(params: {
   regionCode: string;
   countryIso: string;
   metricKey: MetricKey;
-  warmingLevel: WarmingLevel;
+  warmingLevel: ForecastHorizon;
   predictedValue: number;
   actualValue: number;
 }): Promise<CommunityPredictionStat> {
@@ -268,7 +237,7 @@ export async function submitClimatePrediction(params: {
           mode: 'Huawei Cloud Canlı',
           durationMs: Math.round(performance.now() - start),
           status: 201,
-          detailTr: `${params.regionCode} (+${params.warmingLevel}°C) tahmini RDS climate_predictions tablosuna yazıldı`,
+          detailTr: `${params.regionCode} (${params.warmingLevel}) tahmini kaydedildi`,
         });
         if (data.community) {
           return {
@@ -321,22 +290,9 @@ export async function submitClimatePrediction(params: {
     // ignore quota errors
   }
 
-  emitLog({
-    service: 'FunctionGraph → RDS PostgreSQL',
-    method: 'POST',
-    endpoint: '/api/v1/predictions',
-    mode: 'Hibrit Yerel Yedek',
-    durationMs: Math.max(5, Math.round(performance.now() - start)),
-    status: 201,
-    detailTr: `${params.regionCode} tahmini (${params.predictedValue}) kaydedildi · Topluluk ort: ${updated.avgPredicted}`,
-  });
-
   return updated;
 }
 
-/**
- * 4. Mini oyun bitiş skorunu APIG -> FunctionGraph -> RDS game_scores tablosuna kaydeder.
- */
 export async function submitGameScore(params: {
   gameId: 'detective' | 'dam-cards' | 'globe-find';
   playerAlias?: string;
@@ -344,7 +300,6 @@ export async function submitGameScore(params: {
   roundsCompleted: number;
   summaryNote: string;
 }): Promise<GameScoreRecord> {
-  const start = performance.now();
   const alias = (params.playerAlias || 'Gözlemci').trim() || 'Gözlemci';
 
   if (APIG_BASE_URL) {
@@ -356,15 +311,6 @@ export async function submitGameScore(params: {
       });
       if (res.ok) {
         const data = await res.json();
-        emitLog({
-          service: 'FunctionGraph → RDS PostgreSQL',
-          method: 'POST',
-          endpoint: `${APIG_BASE_URL}/scores`,
-          mode: 'Huawei Cloud Canlı',
-          durationMs: Math.round(performance.now() - start),
-          status: 201,
-          detailTr: `${params.gameId} skoru (${params.score} puan) RDS PostgreSQL üzerine kaydedildi`,
-        });
         return {
           id: String(data.record?.id ?? Date.now()),
           gameId: params.gameId,
@@ -399,16 +345,6 @@ export async function submitGameScore(params: {
   } catch {
     // ignore quota errors
   }
-
-  emitLog({
-    service: 'FunctionGraph → RDS PostgreSQL',
-    method: 'POST',
-    endpoint: '/api/v1/scores',
-    mode: 'Hibrit Yerel Yedek',
-    durationMs: Math.max(4, Math.round(performance.now() - start)),
-    status: 201,
-    detailTr: `${params.gameId} oyunu skoru (${params.score} puan) RDS yerel yansımasına kaydedildi`,
-  });
 
   return record;
 }

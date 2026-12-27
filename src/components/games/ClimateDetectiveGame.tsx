@@ -4,109 +4,115 @@ import {
   submitGameScore,
   type CommunityPredictionStat,
 } from '../../services/huaweiCloudClient';
-import type { MetricKey } from '../../types/climate';
+import type { ForecastHorizon, MetricKey } from '../../types/climate';
 
 interface DetectiveRound {
   regionCode: string;
   countryIso: string;
   regionTitle: string;
   metricKey: MetricKey;
+  horizon: ForecastHorizon;
   question: string;
-  todayAnchorText: string;
+  anchorText: string;
   min: number;
   max: number;
   step: number;
   defaultGuess: number;
-  actualAt3C: number;
+  actualValue: number;
   unit: string;
   explanation: string;
 }
 
 const ROUNDS: DetectiveRound[] = [
   {
-    regionCode: 'MED',
+    regionCode: 'UN2050',
     countryIso: '792',
-    regionTitle: 'Türkiye ve Akdeniz Havzası',
-    metricKey: 'cdd',
+    regionTitle: 'BM UNCCD 2050 Küresel Kuraklık Tahmini',
+    metricKey: 'waterStress',
+    horizon: '2050',
     question:
-      'Dünya +3.0°C ısınırsa Türkiye’nin bulunduğu Akdeniz kuşağında yıllık kesintisiz yağışsız dönem kaç gün uzar?',
-    todayAnchorText: 'İpucu: Bugün (~+1.1°C) zaten sanayi öncesine göre +5 gün uzamış durumda.',
-    min: 0,
-    max: 45,
+      'Birleşmiş Milletler (UNCCD "Drought in Numbers") raporuna göre 2050 yılında dünya nüfusunun yüzde kaçı kuraklıktan doğrudan etkilenecek?',
+    anchorText: 'İpucu: Bugün yaklaşık 2.3 milyar insan (~%29) su stresi altında yaşıyor.',
+    min: 20,
+    max: 95,
     step: 1,
-    defaultGuess: 15,
-    actualAt3C: 27,
-    unit: 'gün',
-    explanation:
-      'IPCC AR6 verisine göre +3°C ısınmada Akdeniz’de kış fırtına rotaları kuzeye kayar ve kesintisiz kurak seri yılda ortalama +27 gün uzar.',
-  },
-  {
-    regionCode: 'AMZ',
-    countryIso: '076',
-    regionTitle: 'Amazon Havzası',
-    metricKey: 'soilMoisture',
-    question:
-      '+3.0°C küresel ısınmada Amazon yağmur ormanlarında kök bölgesi toprak nemi yüzde kaç azalır?',
-    todayAnchorText: 'İpucu: Bugün toprak nemi değişimi -2.7% seviyesinde.',
-    min: -30,
-    max: 0,
-    step: 0.5,
-    defaultGuess: -10,
-    actualAt3C: -16.5,
+    defaultGuess: 50,
+    actualValue: 75,
     unit: '%',
     explanation:
-      'Amazon kendi yağmurunun %40’ını ağaç terlemesiyle üretir; +3°C eşiğinde kurak mevsim uzar ve toprak nemi -%16.5 geriler.',
+      'BM UNCCD raporuna göre önlem alınmazsa 2050 yılına gelindiğinde dünya nüfusunun %75’inden fazlası (her 4 kişiden 3’ü) kuraklıktan etkilenecek ve 4.8–5.7 milyar insan yılda en az bir ay şiddetli su kıtlığı yaşayacak.',
+  },
+  {
+    regionCode: 'MED',
+    countryIso: '792',
+    regionTitle: 'Türkiye ve Akdeniz Havzası (CMIP5 · RCP 8.5)',
+    metricKey: 'precipChange',
+    horizon: '2085',
+    question:
+      'IPCC-WG1/Atlas CMIP5 (20 model medyanı) verisine göre yüksek emisyon senaryosunda yüzyıl sonunda (2085) Akdeniz ve Anadolu’da yıllık toplam yağış yüzde kaç azalır?',
+    anchorText: 'İpucu: 1986–2005 baz yağışı 475 mm/yıl; 2050 ortasında kayıp -%6.6 seviyesindedir.',
+    min: -30,
+    max: 5,
+    step: 0.5,
+    defaultGuess: -9,
+    actualValue: -16.9,
+    unit: '%',
+    explanation:
+      'IPCC-WG1/Atlas CMIP5_pr_land veri setindeki 20 modelin medyanına göre Akdeniz yağışı -%16.9 düşer; bu, dünya üzerindeki en keskin bölgesel yağış kaybıdır.',
+  },
+  {
+    regionCode: 'MED',
+    countryIso: '792',
+    regionTitle: 'Akdeniz Buharlaşma ve Su Dengesi Kaybı (CMIP5)',
+    metricKey: 'droughtBalance',
+    horizon: '2085',
+    question:
+      'Aynı dönemde Akdeniz’de +4.0°C sıcaklık artışı buharlaşmayı da büyütünce net su dengesi (yağış eksi buharlaşma) yüzde kaç düşer?',
+    anchorText: 'İpucu: Sadece yağış kaybı -%16.9’du; üzerine +4.02°C ısınmanın buharlaşma etkisini ekle.',
+    min: -40,
+    max: 0,
+    step: 0.5,
+    defaultGuess: -18,
+    actualValue: -29.9,
+    unit: '%',
+    explanation:
+      '20 CMIP5 modelinin tamamı (20/20) kuraklaşmada hemfikirdir: -%16.9 yağış düşüşü ile +4.02°C ısınmanın yarattığı buharlaşma birleştiğinde havza su dengesi -%29.9 daralır.',
   },
   {
     regionCode: 'SWS',
     countryIso: '152',
-    regionTitle: 'Orta Şili ve Batı Andlar',
-    metricKey: 'soilMoisture',
+    regionTitle: 'Orta Şili ve Batı Andlar (CMIP5 · RCP 8.5)',
+    metricKey: 'precipChange',
+    horizon: '2085',
     question:
-      'Güney Yarımküre’nin en sert kuraklaşma merkezlerinden Şili’de +3.0°C ısınmada toprak nemi yüzde kaç düşer?',
-    todayAnchorText: 'İpucu: Bugün bile toprak nemi -5.1% azalmış durumda.',
-    min: -30,
-    max: 0,
+      'Güney Yarımküre’nin mega-kuraklık merkezi Şili’de (SWS) CMIP5 modellerine göre yüzyıl sonunda yıllık yağış yüzde kaç azalır?',
+    anchorText: 'İpucu: 2050 yılında orta senaryoda bile yağış kaybı -%6.0 düzeyindedir.',
+    min: -25,
+    max: 5,
     step: 0.5,
-    defaultGuess: -12,
-    actualAt3C: -19.7,
+    defaultGuess: -8,
+    actualValue: -12.1,
     unit: '%',
     explanation:
-      'Pasifik yüksek basıncının güçlenmesi cephe yağışlarını engeller; +3°C’de Orta Şili toprak nemi yaklaşık beşte bir (-%19.7) oranında erir.',
+      'CMIP5_pr_land medyanına göre Şili kuşağında yağışlar -%12.1 azalırken +3.74°C ısınmayla birlikte net kuraklık su açığı -%23’e ulaşır.',
   },
   {
     regionCode: 'SAF',
     countryIso: '710',
-    regionTitle: 'Güney Afrika Kuşağı',
-    metricKey: 'cdd',
+    regionTitle: 'Güney Afrika Kuşağı (CMIP5 · RCP 8.5)',
+    metricKey: 'droughtBalance',
+    horizon: '2085',
     question:
-      '+3.0°C ısınmada Güney Afrika’da hiç yağmur yağmayan ardışık kurak gün serisi yılda kaç gün uzar?',
-    todayAnchorText: 'İpucu: Bugünkü uzama +5 gün.',
-    min: 0,
-    max: 45,
-    step: 1,
-    defaultGuess: 14,
-    actualAt3C: 25,
-    unit: 'gün',
-    explanation:
-      'Subtropikal yüksek basıncın genişlemesiyle Güney Afrika’da kurak mevsim +25 gün uzayarak kentsel baraj sistemlerini zorlar.',
-  },
-  {
-    regionCode: 'WNA',
-    countryIso: '840',
-    regionTitle: 'Colorado ve Batı Kuzey Amerika',
-    metricKey: 'soilMoisture',
-    question:
-      '+3.0°C ısınmada ABD Batısı ve Colorado Havzası’nda toprak nemi yüzde kaç azalır?',
-    todayAnchorText: 'İpucu: Dağlardaki "kar kuraklığı" nedeniyle bugün -3.9% seviyesinde.',
-    min: -30,
+      'Cape Town "Sıfır Günü" su krizinin yaşandığı Güneybatı Afrika’da (WSAF) +4.28°C ısınma ve yağış kaybıyla net su dengesi yüzde kaç geriler?',
+    anchorText: 'İpucu: 2050 yılında mevcut eğilimle su dengesi kaybı -%8.3’tür.',
+    min: -35,
     max: 0,
     step: 0.5,
-    defaultGuess: -10,
-    actualAt3C: -14.9,
+    defaultGuess: -14,
+    actualValue: -22.8,
     unit: '%',
     explanation:
-      'Kış yağışının kardan yağmura dönmesi yaz aylarında toprağı besleyen kar erimesini bitirir ve nemi -%14.9 düşürür.',
+      'CMIP5 modellerinin 20’sinin tamamında Güney Afrika kuraklaşır: -%9.1 yağış düşüşü ve +4.28°C karasal ısınma net su bütçesini -%22.8 eritir.',
   },
 ];
 
@@ -127,15 +133,16 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
 
   const round = ROUNDS[roundIdx];
 
-  const formatVal = (val: number, unit: string) => {
+  const formatVal = (val: number) => {
+    if (round.regionCode === 'UN2050') return `%${Math.round(val)}`;
     const sign = val > 0 ? '+' : '';
-    return unit === '%' ? `${sign}${val.toFixed(1)}%` : `${sign}${Math.round(val)} gün`;
+    return `${sign}${val.toFixed(1)}%`;
   };
 
   const handleLockGuess = async () => {
     if (revealed) return;
     const span = round.max - round.min;
-    const err = Math.abs(guess - round.actualAt3C);
+    const err = Math.abs(guess - round.actualValue);
     const pts = Math.max(0, Math.round(100 * (1 - err / (span * 0.55))));
 
     setRoundScore(pts);
@@ -146,9 +153,9 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
       regionCode: round.regionCode,
       countryIso: round.countryIso,
       metricKey: round.metricKey,
-      warmingLevel: '3.0',
+      warmingLevel: round.horizon,
       predictedValue: guess,
-      actualValue: round.actualAt3C,
+      actualValue: round.actualValue,
     });
     setCommunityStat(stat);
   };
@@ -172,7 +179,7 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
       playerAlias: alias || 'Gözlemci',
       score: totalScore,
       roundsCompleted: ROUNDS.length,
-      summaryNote: `5 bölgede +3°C IPCC tahmin skoru: ${totalScore}/500`,
+      summaryNote: `CMIP5 & BM gelecek tahmini skoru: ${totalScore}/500`,
     });
     setSaved(true);
     onScoreSaved();
@@ -190,17 +197,18 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
   };
 
   const barWidthPct = (val: number) => {
-    return Math.max(4, Math.min(100, (Math.abs(val) / Math.max(Math.abs(round.min), Math.abs(round.max))) * 100));
+    const maxMag = Math.max(Math.abs(round.min), Math.abs(round.max));
+    return Math.max(4, Math.min(100, (Math.abs(val) / maxMag) * 100));
   };
 
   return (
     <div className="swiss-game-panel">
       <div className="game-intro-row">
         <div>
-          <h2>İklim Dedektifi (+3.0°C Sınavı)</h2>
+          <h2>İklim Dedektifi (BM &amp; CMIP5 Gelecek Sınavı)</h2>
           <p>
-            Kaydırıcıyla kuraklığın ne kadar şiddetleneceğini tahmin et; hem gerçek{' '}
-            <strong>IPCC AR6</strong> verisiyle hem de diğer oyuncuların ortalamasıyla karşılaştır.
+            2050 ve yüzyıl sonu kuraklık tahminlerini kaydırıcıyla işaretle; gerçek{' '}
+            <strong>BM UNCCD</strong> ve <strong>IPCC CMIP5</strong> verileriyle karşılaştır.
           </p>
         </div>
         <div className="round-counter">
@@ -212,10 +220,10 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
         <div className="decision-card">
           <div className="card-year-tag">{round.regionTitle}</div>
           <h3>{round.question}</h3>
-          <p className="hint-line">{round.todayAnchorText}</p>
+          <p className="hint-line">{round.anchorText}</p>
 
           <div className="slider-zone">
-            <div className="slider-live-value">{formatVal(guess, round.unit)}</div>
+            <div className="slider-live-value">{formatVal(guess)}</div>
             <input
               type="range"
               min={round.min}
@@ -227,20 +235,20 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
               className="swiss-slider"
             />
             <div className="slider-scale-labels">
-              <span>{formatVal(round.min, round.unit)}</span>
-              <span>{formatVal(round.max, round.unit)}</span>
+              <span>{formatVal(round.min)}</span>
+              <span>{formatVal(round.max)}</span>
             </div>
           </div>
 
           {!revealed ? (
             <button type="button" className="swiss-btn swiss-btn-solid" onClick={handleLockGuess}>
-              Tahmini Kilitle ve Veriyi Aç
+              Tahmini Kilitle ve Raporu Aç
             </button>
           ) : (
             <div className="reveal-comparison-box">
               <div className="reveal-score-head">
                 <strong>Bu Turdan +{roundScore} Puan</strong>
-                <span>Fark: {Math.abs(guess - round.actualAt3C).toFixed(1)} {round.unit}</span>
+                <span>Sapma: {Math.abs(guess - round.actualValue).toFixed(1)} {round.unit}</span>
               </div>
 
               <div className="comp-bars">
@@ -249,7 +257,7 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
                   <div className="comp-track">
                     <div className="comp-fill fill-dark" style={{ width: `${barWidthPct(guess)}%` }} />
                   </div>
-                  <strong className="comp-num">{formatVal(guess, round.unit)}</strong>
+                  <strong className="comp-num">{formatVal(guess)}</strong>
                 </div>
 
                 {communityStat && (
@@ -261,37 +269,37 @@ export function ClimateDetectiveGame({ onScoreSaved }: ClimateDetectiveGameProps
                         style={{ width: `${barWidthPct(communityStat.avgPredicted)}%` }}
                       />
                     </div>
-                    <strong className="comp-num">{formatVal(communityStat.avgPredicted, round.unit)}</strong>
+                    <strong className="comp-num">{formatVal(communityStat.avgPredicted)}</strong>
                   </div>
                 )}
 
                 <div className="comp-row">
-                  <span className="comp-name">Gerçek IPCC AR6 Verisi</span>
+                  <span className="comp-name">Resmî Rapor Verisi</span>
                   <div className="comp-track">
                     <div
                       className="comp-fill fill-red"
-                      style={{ width: `${barWidthPct(round.actualAt3C)}%` }}
+                      style={{ width: `${barWidthPct(round.actualValue)}%` }}
                     />
                   </div>
-                  <strong className="comp-num text-red">{formatVal(round.actualAt3C, round.unit)}</strong>
+                  <strong className="comp-num text-red">{formatVal(round.actualValue)}</strong>
                 </div>
               </div>
 
               <p className="reveal-explanation">{round.explanation}</p>
 
               <button type="button" className="swiss-btn swiss-btn-solid" onClick={handleNext}>
-                {roundIdx + 1 >= ROUNDS.length ? 'Sonucu Gör →' : 'Sıradaki Bölge →'}
+                {roundIdx + 1 >= ROUNDS.length ? 'Sonucu Gör →' : 'Sıradaki Soru →'}
               </button>
             </div>
           )}
         </div>
       ) : (
         <div className="decision-card result-card">
-          <div className="card-year-tag">5 BÖLGE TAMAMLANDI</div>
+          <div className="card-year-tag">5 SORU TAMAMLANDI</div>
           <h3>Toplam Doğruluk Skorun: {totalScore} / 500</h3>
           <p>
-            İnsanların büyük çoğunluğu +1.5°C ile +3.0°C arasındaki farkı doğrusal sanır; oysa toprak nemi kaybı ve
-            ardışık kurak günler eşik aşıldığında katlanarak büyür.
+            BM kuraklık raporları ve CMIP5 projeksiyonları aynı noktaya işaret ediyor: Yağış kaybı tek başına küçük
+            görünse bile sıcaklık artışıyla birleşen buharlaşma su bütçesini hızla eritiyor.
           </p>
 
           <div className="score-submit-row">

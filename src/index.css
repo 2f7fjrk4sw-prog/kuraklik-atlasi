@@ -969,126 +969,259 @@ select {
 }
 
 /* ==========================================================================
-   3. HUAWEI CLOUD ALTYAPI UNIGRID SAYFASI
+   3. BM GELECEK TAHMİN ŞERİDİ VE CMIP5 KURAKLIK TABLOSU (UNIGRID)
    ========================================================================== */
 
-.unigrid-arch-page {
+.un-map-ticker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 8px 24px;
+  background-color: var(--paper-tint);
+  border-bottom: 1.5px solid var(--black);
+  font-size: 0.82rem;
+}
+
+.ticker-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ticker-year-badge {
+  background-color: var(--black);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  letter-spacing: 0.03em;
+}
+
+.ticker-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.ticker-sep {
+  color: var(--ink-muted);
+}
+
+.chart-header-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.chart-compare-hint {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--swiss-green);
+}
+
+.unigrid-table-page {
   flex: 1;
   overflow-y: auto;
   padding: 28px 32px;
-  max-width: 1360px;
+  max-width: 1400px;
   width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 22px;
 }
 
-.arch-top-row {
+.table-page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 20px;
+  gap: 24px;
   flex-wrap: wrap;
   border-bottom: 2px solid var(--black);
   padding-bottom: 18px;
 }
 
-.arch-top-row h1 {
+.table-page-header h1 {
   margin: 14px 0 6px;
-  font-size: 1.9rem;
+  font-size: 1.85rem;
   font-weight: 800;
   letter-spacing: -0.035em;
 }
 
-.arch-top-row p {
+.table-page-header p {
   margin: 0;
   max-width: 720px;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--ink-body);
   line-height: 1.48;
 }
 
-.unigrid-four-cols {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-}
-
-.unigrid-col-block {
+.table-controls-stack {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 8px;
 }
 
-.col-thick-bar {
-  height: 4px;
-  background-color: var(--black);
-  margin-bottom: 6px;
+.un-milestone-banner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  padding: 18px 20px;
+  background-color: var(--paper-tint);
+  border-top: 4px solid var(--black);
+  border-bottom: 1.5px solid var(--black);
 }
 
-.unigrid-col-block h2 {
+.un-source-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--swiss-red);
+}
+
+.un-banner-main h2 {
+  margin: 6px 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.un-banner-main p {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 0.86rem;
+  color: var(--ink-body);
+  line-height: 1.48;
+}
+
+.un-banner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-left: 1.5px solid var(--black);
+  padding-left: 20px;
+  gap: 14px;
+  align-items: center;
+}
+
+.un-stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.un-stat-cell span {
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.un-stat-cell strong {
+  font-size: 1rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-.col-role {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--swiss-red);
-  text-transform: uppercase;
+.table-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-.unigrid-col-block p {
-  margin: 4px 0 0;
-  font-size: 0.84rem;
-  line-height: 1.48;
-  color: var(--ink-body);
+.table-scroll-wrap {
+  overflow-x: auto;
 }
 
-.col-endpoint {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--rule-light);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  word-break: break-all;
-}
-
-.unigrid-two-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
-}
-
-.unigrid-table-block h2 {
-  margin: 8px 0 12px;
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.unigrid-table {
+.unigrid-table,
+.unigrid-data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.83rem;
 }
 
 .unigrid-table th,
-.unigrid-table td {
+.unigrid-table td,
+.unigrid-data-table th,
+.unigrid-data-table td {
   text-align: left;
-  padding: 8px 6px;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--rule-light);
+  vertical-align: middle;
 }
 
-.unigrid-table th {
+.unigrid-table th,
+.unigrid-data-table th {
   border-bottom: 2px solid var(--black);
-  font-size: 0.74rem;
-  font-weight: 700;
+  font-size: 0.73rem;
+  font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.unigrid-data-table tbody tr:hover {
+  background-color: var(--paper-tint);
+}
+
+.reg-cell-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reg-cell-title span {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.inline-bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 160px;
+}
+
+.inline-bar-cell strong {
+  min-width: 58px;
+}
+
+.mini-bar-track {
+  flex: 1;
+  height: 10px;
+  border: 1px solid var(--black);
+  background-color: var(--white);
+}
+
+.mini-bar-fill {
+  height: 100%;
+}
+
+.muted-tag {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.table-action-link {
+  background-color: var(--white);
+  border: 1.5px solid var(--black);
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.table-action-link:hover {
+  background-color: var(--black);
+  color: var(--white);
 }
 
 .num-col {
@@ -1099,9 +1232,19 @@ select {
 @media (max-width: 1080px) {
   .atlas-workspace,
   .games-content-with-board,
-  .globe-find-layout {
+  .globe-find-layout,
+  .un-milestone-banner {
     grid-template-columns: 1fr;
     overflow-y: auto;
+  }
+  .un-banner-stats {
+    border-left: none;
+    border-top: 1px solid var(--black);
+    padding-left: 0;
+    padding-top: 12px;
+  }
+  .table-controls-stack {
+    align-items: flex-start;
   }
   .globe-stage {
     min-height: 440px;
@@ -1112,10 +1255,6 @@ select {
     border-left: none;
     border-top: 2px solid var(--black);
   }
-  .unigrid-four-cols {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .unigrid-two-cols,
   .games-selector-bar {
     grid-template-columns: 1fr;
   }

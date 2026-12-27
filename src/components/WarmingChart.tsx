@@ -1,53 +1,75 @@
-import type { MetricKey, WarmingLevel, WarmingValues } from '../types/climate';
-import { WARMING_LEVELS } from '../data/ipccRegions';
-import { formatMetricValue } from '../utils/colorScales';
+import { HORIZON_ORDER } from '../data/unDroughtReports';
+import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from '../types/climate';
+import { formatMetricValue, getCountryMetricValue } from '../utils/colorScales';
 
 interface WarmingChartProps {
+  country: ResolvedCountryData;
   metric: MetricKey;
-  values: WarmingValues;
-  activeLevel: WarmingLevel;
-  onSelectLevel: (level: WarmingLevel) => void;
+  scenario: RcpScenario;
+  activeHorizon: ForecastHorizon;
+  onSelectHorizon: (h: ForecastHorizon) => void;
 }
 
-export function WarmingChart({ metric, values, activeLevel, onSelectLevel }: WarmingChartProps) {
-  const rawPoints = WARMING_LEVELS.map((lvl) => ({
-    id: lvl.id,
-    short: lvl.id === 'baseline' ? 'Bugün' : `+${lvl.id}°C`,
-    val: values[lvl.id],
+export function WarmingChart({
+  country,
+  metric,
+  scenario,
+  activeHorizon,
+  onSelectHorizon,
+}: WarmingChartProps) {
+  const activePoints = HORIZON_ORDER.map((h) => ({
+    id: h,
+    short: h === '2025' ? 'Bugün' : h,
+    val: getCountryMetricValue(country, metric, scenario, h),
   }));
 
-  const nums = rawPoints.map((p) => p.val);
-  const minVal = Math.min(...nums, metric === 'soilMoisture' ? -25 : 0);
-  const maxVal = Math.max(...nums, metric === 'soilMoisture' ? 5 : metric === 'cdd' ? 35 : 100);
+  // Karşılaştırma için düşük emisyon (RCP 2.6) referans çizgisi
+  const rcp26Points = HORIZON_ORDER.map((h) => ({
+    id: h,
+    val: getCountryMetricValue(country, metric, 'rcp26', h),
+  }));
+
+  const allNums = [...activePoints.map((p) => p.val), ...rcp26Points.map((p) => p.val)];
+  const minVal = Math.min(...allNums, metric === 'waterStress' ? 0 : -22);
+  const maxVal = Math.max(...allNums, metric === 'waterStress' ? 100 : 8);
   const span = Math.max(maxVal - minVal, 1);
 
   const width = 320;
-  const height = 128;
+  const height = 132;
   const padX = 28;
   const padTop = 24;
   const padBottom = 26;
   const innerW = width - padX * 2;
   const innerH = height - padTop - padBottom;
 
-  const coords = rawPoints.map((pt, idx) => {
-    const x = padX + (idx / (rawPoints.length - 1)) * innerW;
-    const norm = (pt.val - minVal) / span;
+  const toXY = (val: number, idx: number) => {
+    const x = padX + (idx / (HORIZON_ORDER.length - 1)) * innerW;
+    const norm = (val - minVal) / span;
     const y = padTop + (1 - norm) * innerH;
-    return { ...pt, x, y };
-  });
+    return { x, y };
+  };
+
+  const coords = activePoints.map((pt, idx) => ({ ...pt, ...toXY(pt.val, idx) }));
+  const rcp26Coords = rcp26Points.map((pt, idx) => toXY(pt.val, idx));
 
   const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const rcp26Line = rcp26Coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+
   const zeroY =
     minVal <= 0 && maxVal >= 0 ? padTop + (1 - (0 - minVal) / span) * innerH : null;
 
   return (
     <div className="unigrid-chart-section">
-      <div className="unigrid-section-label">Isınma arttıkça nasıl değişiyor?</div>
+      <div className="chart-header-split">
+        <span className="unigrid-section-label">2025 – 2085 Gelecek Tahmin Eğrisi</span>
+        {scenario !== 'rcp26' && <span className="chart-compare-hint">Kesikli çizgi: RCP 2.6</span>}
+      </div>
+
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="warming-chart-svg"
         role="img"
-        aria-label="Küresel ısınma seviyelerine göre değişim"
+        aria-label="Yıllara göre gelecek kuraklık projeksiyonu"
       >
         {zeroY !== null && (
           <line
@@ -61,14 +83,24 @@ export function WarmingChart({ metric, values, activeLevel, onSelectLevel }: War
           />
         )}
 
+        {scenario !== 'rcp26' && (
+          <polyline
+            fill="none"
+            stroke="#1F8A70"
+            strokeDasharray="4 3"
+            strokeWidth={1.6}
+            points={rcp26Line}
+          />
+        )}
+
         <polyline fill="none" stroke="#111111" strokeWidth={2} points={polyline} />
 
         {coords.map((pt) => {
-          const isActive = pt.id === activeLevel;
+          const isActive = pt.id === activeHorizon;
           return (
             <g
               key={pt.id}
-              onClick={() => onSelectLevel(pt.id)}
+              onClick={() => onSelectHorizon(pt.id)}
               style={{ cursor: 'pointer' }}
             >
               <circle

@@ -1,13 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Cmip5DroughtTable } from './components/Cmip5DroughtTable';
 import { CountryInspector } from './components/CountryInspector';
 import { GamesHub } from './components/GamesHub';
 import { Globe3D } from './components/Globe3D';
-import { HOTSPOT_PRESETS, WARMING_LEVELS, resolveCountryClimate } from './data/ipccRegions';
-import type { MetricKey, ResolvedCountryData, WarmingLevel } from './types/climate';
+import { HOTSPOT_PRESETS, resolveCountryClimate } from './data/ipccRegions';
+import {
+  HORIZON_ORDER,
+  RCP_SCENARIOS,
+  UN_FORECAST_TIMELINE,
+} from './data/unDroughtReports';
+import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from './types/climate';
 import { METRIC_META } from './utils/colorScales';
 import { loadWorldCountries, type CountryFeatureItem } from './utils/worldGeo';
 
-type MainTab = 'atlas' | 'games';
+type MainTab = 'atlas' | 'table' | 'games';
 
 const DEFAULT_TURKEY = resolveCountryClimate('792', 'Turkey', [35.0, 39.0]);
 
@@ -16,11 +22,12 @@ export function App() {
   const [countries, setCountries] = useState<CountryFeatureItem[]>([]);
   const [loadingGeo, setLoadingGeo] = useState(true);
 
-  const [metric, setMetric] = useState<MetricKey>('soilMoisture');
-  const [warmingLevel, setWarmingLevel] = useState<WarmingLevel>('3.0');
+  const [metric, setMetric] = useState<MetricKey>('droughtBalance');
+  const [scenario, setScenario] = useState<RcpScenario>('rcp85');
+  const [horizon, setHorizon] = useState<ForecastHorizon>('2050');
   const [selectedCountry, setSelectedCountry] = useState<ResolvedCountryData>(DEFAULT_TURKEY);
   const [focusCoords, setFocusCoords] = useState<[number, number] | null>([35.0, 39.0]);
-  const [autoPlayWarming, setAutoPlayWarming] = useState(false);
+  const [autoPlayTimeline, setAutoPlayTimeline] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -39,17 +46,17 @@ export function App() {
     };
   }, []);
 
+  // BM Gelecek Tahmini Zaman Çizelgesi Oynatıcı (2025 -> 2030 -> 2040 -> 2050 -> 2085)
   useEffect(() => {
-    if (!autoPlayWarming) return;
-    const order: WarmingLevel[] = ['baseline', '1.5', '2.0', '3.0', '4.0'];
+    if (!autoPlayTimeline) return;
     const timer = window.setInterval(() => {
-      setWarmingLevel((prev) => {
-        const idx = order.indexOf(prev);
-        return order[(idx + 1) % order.length];
+      setHorizon((prev) => {
+        const idx = HORIZON_ORDER.indexOf(prev);
+        return HORIZON_ORDER[(idx + 1) % HORIZON_ORDER.length];
       });
-    }, 1800);
+    }, 2200);
     return () => window.clearInterval(timer);
-  }, [autoPlayWarming]);
+  }, [autoPlayTimeline]);
 
   const sortedCountriesForSelect = useMemo(() => {
     return [...countries].sort((a, b) => a.data.nameTr.localeCompare(b.data.nameTr, 'tr'));
@@ -69,15 +76,25 @@ export function App() {
     }
   };
 
+  const handleFocusRegionFromTable = (regionCode: string, center: [number, number]) => {
+    const matchingCountry = countries.find((c) => c.data.region.code === regionCode);
+    if (matchingCountry) {
+      setSelectedCountry(matchingCountry.data);
+    }
+    setFocusCoords([center[0], center[1]]);
+    setActiveTab('atlas');
+  };
+
   const activeMetricMeta = METRIC_META[metric];
+  const activeMilestone = UN_FORECAST_TIMELINE[horizon];
 
   return (
     <div className="app-shell">
-      {/* Vignelli Unigrid Kalın Siyah Üst Şerit */}
+      {/* Vignelli Unigrid Siyah Üst Şerit */}
       <header className="unigrid-topbar">
         <div className="topbar-brand">
           <h1>Kuraklık Atlası</h1>
-          <span>IPCC İklim Verileri ve Su Stresi Haritası</span>
+          <span>IPCC CMIP5 Verileri &amp; BM Gelecek Kuraklık Projeksiyonu</span>
         </div>
 
         <nav className="topbar-nav" aria-label="Ana menü">
@@ -86,7 +103,14 @@ export function App() {
             className={`topbar-link ${activeTab === 'atlas' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('atlas')}
           >
-            3B Harita
+            3B Gelecek Haritası
+          </button>
+          <button
+            type="button"
+            className={`topbar-link ${activeTab === 'table' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('table')}
+          >
+            Kuraklık Tablosu
           </button>
           <button
             type="button"
@@ -101,12 +125,12 @@ export function App() {
       {activeTab === 'atlas' && (
         <main className="atlas-workspace">
           <div className="atlas-viewport-col">
-            {/* Yalın Kontrol Şeridi */}
+            {/* Üst Kontrol Şeridi: Gösterge + Gelecek Yılı + Emisyon Senaryosu */}
             <div className="unigrid-controls-bar">
               <div className="control-group">
-                <span className="control-title">Veri:</span>
+                <span className="control-title">Gösterge:</span>
                 <div className="unigrid-btn-strip">
-                  {(['soilMoisture', 'cdd', 'waterStress'] as MetricKey[]).map((key) => (
+                  {(['droughtBalance', 'precipChange', 'waterStress'] as MetricKey[]).map((key) => (
                     <button
                       key={key}
                       type="button"
@@ -120,33 +144,45 @@ export function App() {
               </div>
 
               <div className="control-group">
-                <span className="control-title">Isınma:</span>
+                <span className="control-title">BM Gelecek Yılı:</span>
                 <div className="unigrid-btn-strip">
-                  {WARMING_LEVELS.map((lvl) => (
+                  {HORIZON_ORDER.map((h) => (
                     <button
-                      key={lvl.id}
+                      key={h}
                       type="button"
-                      className={`strip-btn ${warmingLevel === lvl.id ? 'is-active-red' : ''}`}
+                      className={`strip-btn ${horizon === h ? 'is-active-red' : ''}`}
                       onClick={() => {
-                        setAutoPlayWarming(false);
-                        setWarmingLevel(lvl.id);
+                        setAutoPlayTimeline(false);
+                        setHorizon(h);
                       }}
-                      title={lvl.periodNoteTr}
                     >
-                      {lvl.id === 'baseline' ? 'Bugün' : lvl.shortLabel}
+                      {h === '2025' ? 'Bugün' : h}
                     </button>
                   ))}
                 </div>
                 <button
                   type="button"
                   className="strip-action-btn"
-                  onClick={() => setAutoPlayWarming((v) => !v)}
+                  onClick={() => setAutoPlayTimeline((v) => !v)}
                 >
-                  {autoPlayWarming ? 'Durdur' : 'Oynat'}
+                  {autoPlayTimeline ? 'Durdur' : 'Geleceği Oynat'}
                 </button>
               </div>
 
               <div className="control-group">
+                <select
+                  aria-label="Emisyon senaryosu"
+                  value={scenario}
+                  onChange={(e) => setScenario(e.target.value as RcpScenario)}
+                  className="unigrid-select"
+                >
+                  {RCP_SCENARIOS.map((sc) => (
+                    <option key={sc.id} value={sc.id}>
+                      {sc.shortLabel}
+                    </option>
+                  ))}
+                </select>
+
                 <select
                   aria-label="Ülke seçin"
                   value={selectedCountry.isoNumeric}
@@ -162,14 +198,30 @@ export function App() {
               </div>
             </div>
 
-            {/* Saf Beyaz Zemin Üzerinde Koyu Arduvaz 3B Dünya Küresi */}
+            {/* BM Kuraklık Tahmin Raporu Canlı Gelecek Şeridi */}
+            <div className="un-map-ticker" aria-live="polite">
+              <div className="ticker-left">
+                <span className="ticker-year-badge">{activeMilestone.yearLabel}</span>
+                <strong>{activeMilestone.headlineTr}</strong>
+              </div>
+              <div className="ticker-right">
+                <span>{activeMilestone.affectedPopulationStat}</span>
+                <span className="ticker-sep">·</span>
+                <span className="text-red">
+                  <strong>{activeMilestone.displacementOrFoodStat}</strong>
+                </span>
+              </div>
+            </div>
+
+            {/* 3B Dünya Küresi */}
             {loadingGeo ? (
               <div className="loading-box">Harita verileri yükleniyor...</div>
             ) : (
               <Globe3D
                 countries={countries}
                 metric={metric}
-                warmingLevel={warmingLevel}
+                scenario={scenario}
+                horizon={horizon}
                 selectedIso={selectedCountry.isoNumeric}
                 focusCoords={focusCoords}
                 onSelectCountry={(country) => setSelectedCountry(country)}
@@ -213,15 +265,29 @@ export function App() {
           <CountryInspector
             country={selectedCountry}
             metric={metric}
-            warmingLevel={warmingLevel}
-            onSelectLevel={(lvl) => {
-              setAutoPlayWarming(false);
-              setWarmingLevel(lvl);
+            scenario={scenario}
+            horizon={horizon}
+            onSelectHorizon={(h) => {
+              setAutoPlayTimeline(false);
+              setHorizon(h);
             }}
             onSelectMetric={setMetric}
-            onJumpToGames={() => setActiveTab('games')}
+            onOpenTable={() => setActiveTab('table')}
           />
         </main>
+      )}
+
+      {activeTab === 'table' && (
+        <Cmip5DroughtTable
+          scenario={scenario}
+          horizon={horizon}
+          onChangeScenario={setScenario}
+          onChangeHorizon={(h) => {
+            setAutoPlayTimeline(false);
+            setHorizon(h);
+          }}
+          onFocusRegionOnGlobe={handleFocusRegionFromTable}
+        />
       )}
 
       {activeTab === 'games' && <GamesHub countries={countries} />}

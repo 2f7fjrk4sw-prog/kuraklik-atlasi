@@ -1,69 +1,74 @@
-import type { MetricKey, ResolvedCountryData, WarmingLevel } from '../types/climate';
+import { RCP_SCENARIOS, UN_FORECAST_TIMELINE } from '../data/unDroughtReports';
+import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from '../types/climate';
 import { formatMetricValue, getStressCategoryTr } from '../utils/colorScales';
 import { WarmingChart } from './WarmingChart';
 
 interface CountryInspectorProps {
   country: ResolvedCountryData;
   metric: MetricKey;
-  warmingLevel: WarmingLevel;
-  onSelectLevel: (lvl: WarmingLevel) => void;
+  scenario: RcpScenario;
+  horizon: ForecastHorizon;
+  onSelectHorizon: (h: ForecastHorizon) => void;
   onSelectMetric: (m: MetricKey) => void;
-  onJumpToGames: () => void;
+  onOpenTable: () => void;
 }
 
 export function CountryInspector({
   country,
   metric,
-  warmingLevel,
-  onSelectLevel,
+  scenario,
+  horizon,
+  onSelectHorizon,
   onSelectMetric,
-  onJumpToGames,
+  onOpenTable,
 }: CountryInspectorProps) {
-  const smVal = country.soilMoisture[warmingLevel];
-  const cddDelta = country.cddDelta[warmingLevel];
-  const cddTotal = country.cddBaseDays + cddDelta;
-  const stressVal = country.waterStress[warmingLevel];
-
-  const activeSeries =
-    metric === 'soilMoisture'
-      ? country.soilMoisture
-      : metric === 'cdd'
-        ? country.cddDelta
-        : country.waterStress;
-
-  const levelText =
-    warmingLevel === 'baseline' ? 'Bugün (~+1.1°C)' : `+${warmingLevel}°C Küresel Isınma`;
+  const { cmip5, waterStressPct } = country.getPoint(scenario, horizon);
+  const scenMeta = RCP_SCENARIOS.find((s) => s.id === scenario)!;
+  const milestone = UN_FORECAST_TIMELINE[horizon];
 
   return (
-    <aside className="inspector-panel" aria-label="Seçili ülke verileri">
+    <aside className="inspector-panel" aria-label="Seçili ülke gelecek kuraklık analizi">
       <div className="unigrid-heavy-rule" />
 
       <div className="inspector-header">
-        <div className="inspector-meta-line">{levelText}</div>
+        <div className="inspector-meta-line">
+          {milestone.yearLabel} ({milestone.windowLabel}) · {scenMeta.shortLabel}
+        </div>
         <h2 className="country-title">{country.nameTr}</h2>
-        <p className="region-subtitle">{country.region.nameTr}</p>
+        <p className="region-subtitle">
+          {country.region.nameTr} ({country.region.cmip5Column}) · Baz Yağış:{' '}
+          <strong>{country.region.basePrecipMmYear} mm/yıl</strong>
+        </p>
       </div>
 
-      {/* 3 Ana Sayı: Yalın Vignelli Tablo Hücreleri */}
+      {/* 3 Ana Gösterge */}
       <div className="unigrid-metrics-row">
         <button
           type="button"
-          className={`unigrid-metric-cell ${metric === 'soilMoisture' ? 'is-active' : ''}`}
-          onClick={() => onSelectMetric('soilMoisture')}
+          className={`unigrid-metric-cell ${metric === 'droughtBalance' ? 'is-active' : ''}`}
+          onClick={() => onSelectMetric('droughtBalance')}
         >
-          <span className="cell-label">Toprak Nemi</span>
-          <strong className="cell-number">{formatMetricValue('soilMoisture', smVal)}</strong>
-          <span className="cell-note">Topraktaki su</span>
+          <span className="cell-label">Kuraklık Dengesi</span>
+          <strong className="cell-number">
+            {formatMetricValue('droughtBalance', cmip5.droughtBalancePct)}
+          </strong>
+          <span className="cell-note">
+            +{cmip5.tempDeltaC.toFixed(1)}°C ısınma etkisi
+          </span>
         </button>
 
         <button
           type="button"
-          className={`unigrid-metric-cell ${metric === 'cdd' ? 'is-active' : ''}`}
-          onClick={() => onSelectMetric('cdd')}
+          className={`unigrid-metric-cell ${metric === 'precipChange' ? 'is-active' : ''}`}
+          onClick={() => onSelectMetric('precipChange')}
         >
-          <span className="cell-label">Kurak Gün</span>
-          <strong className="cell-number">{formatMetricValue('cdd', cddDelta)}</strong>
-          <span className="cell-note">Yılda ~{cddTotal} gün</span>
+          <span className="cell-label">CMIP5 Yağış</span>
+          <strong className="cell-number">
+            {formatMetricValue('precipChange', cmip5.precipChangePct)}
+          </strong>
+          <span className="cell-note">
+            {cmip5.dryingAgreementCount}/{cmip5.modelCount} model kurak
+          </span>
         </button>
 
         <button
@@ -71,40 +76,43 @@ export function CountryInspector({
           className={`unigrid-metric-cell ${metric === 'waterStress' ? 'is-active' : ''}`}
           onClick={() => onSelectMetric('waterStress')}
         >
-          <span className="cell-label">Su Stresi</span>
-          <strong className="cell-number">{formatMetricValue('waterStress', stressVal)}</strong>
-          <span className="cell-note">{getStressCategoryTr(stressVal)}</span>
+          <span className="cell-label">BM Su Stresi</span>
+          <strong className="cell-number">
+            {formatMetricValue('waterStress', waterStressPct)}
+          </strong>
+          <span className="cell-note">{getStressCategoryTr(waterStressPct)}</span>
         </button>
       </div>
 
       <WarmingChart
+        country={country}
         metric={metric}
-        values={activeSeries}
-        activeLevel={warmingLevel}
-        onSelectLevel={onSelectLevel}
+        scenario={scenario}
+        activeHorizon={horizon}
+        onSelectHorizon={onSelectHorizon}
       />
 
       <div className="unigrid-text-section">
+        <div className="plain-note">
+          <h3>BM 2030–2050 Gelecek Projeksiyonu</h3>
+          <p>{country.region.unFutureNoteTr}</p>
+        </div>
+
         {country.countryNoteTr && (
           <div className="plain-note">
-            <h3>Yerel Durum</h3>
+            <h3>Ülke Risk Özeti</h3>
             <p>{country.countryNoteTr}</p>
           </div>
         )}
 
         <div className="plain-note">
-          <h3>Neden Kuruyor?</h3>
+          <h3>CMIP5 İklim Mekanizması</h3>
           <p>{country.region.mechanismTr}</p>
-        </div>
-
-        <div className="plain-note">
-          <h3>Günlük Hayata Etkisi</h3>
-          <p>{country.region.impactNoteTr}</p>
         </div>
       </div>
 
-      <button type="button" className="swiss-cta-btn" onClick={onJumpToGames}>
-        Mini Oyunlarla Kendini Dene →
+      <button type="button" className="swiss-cta-btn" onClick={onOpenTable}>
+        Tüm CMIP5 Bölgesel Kuraklık Tablosunu Gör →
       </button>
     </aside>
   );
