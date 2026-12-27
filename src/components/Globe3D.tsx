@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { geoContains, geoEquirectangular, geoGraticule, geoPath } from 'd3-geo';
 import type { CountryFeatureItem } from '../utils/worldGeo';
 import type { ForecastHorizon, MetricKey, RcpScenario, ResolvedCountryData } from '../types/climate';
+import { HOTSPOT_PRESETS } from '../data/ipccRegions';
 import { formatMetricValue, getCountryMetricValue, getMetricColor } from '../utils/colorScales';
 
 interface Globe3DProps {
@@ -369,6 +370,31 @@ export function Globe3D({
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3.4;
         ctx.stroke();
+      }
+    }
+
+    // Harita modunda küre üzerindeki kerteriz odak noktalarını net kartografik nişangâh ile işaretle
+    if (!neutralColors) {
+      for (const spot of HOTSPOT_PRESETS) {
+        const pt = projection(spot.coords);
+        if (!pt) continue;
+        const [px, py] = pt;
+        const isActiveSpot = spot.isoNumeric === selectedIso;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, isActiveSpot ? 9 : 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = isActiveSpot ? '#D8291C' : '#111111';
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
       }
     }
 

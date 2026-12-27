@@ -290,66 +290,111 @@ select {
   font-weight: 600;
 }
 
-/* Alt Lejant ve Hızlı Odak Şeridi */
+/* Alt Lejant ve Kerteriz Noktaları Çubuğu */
 .unigrid-bottom-bar {
-  border-top: 2px solid var(--black);
-  padding: 12px 24px;
-  background-color: var(--white);
+  border-top: 2.5px solid var(--black);
+  padding: 12px 24px 14px;
+  background-color: var(--paper-tint);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  z-index: 5;
 }
 
-.legend-flex {
+.bottom-bar-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
-.legend-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-width: 520px;
+.kerteriz-row {
+  padding-top: 10px;
+  border-top: 1.5px solid var(--black);
 }
 
-.legend-copy strong {
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.legend-copy span {
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-  line-height: 1.35;
+.bottom-row-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  background-color: var(--black);
+  padding: 5px 9px;
+  white-space: nowrap;
 }
 
 .legend-scale {
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
+  flex: 1;
 }
 
 .scale-item {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 68px;
+  align-items: center;
+  gap: 7px;
+  background-color: var(--white);
+  border: 1.5px solid var(--black);
+  padding: 4px 9px 4px 5px;
 }
 
 .scale-color {
-  height: 10px;
-  width: 100%;
-  border: 1px solid var(--black);
+  height: 16px;
+  width: 22px;
+  border: 1.5px solid var(--black);
+  flex-shrink: 0;
 }
 
 .scale-item span {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--ink-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--black);
+  white-space: nowrap;
+}
+
+.kerteriz-btn-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.kerteriz-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--white);
+  border: 2px solid var(--black);
+  padding: 6px 11px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--black);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kerteriz-btn:hover {
+  background-color: var(--black);
+  color: var(--white);
+}
+
+.kerteriz-btn.is-selected {
+  background-color: var(--swiss-red);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.kerteriz-icon {
+  flex-shrink: 0;
+  color: var(--swiss-red);
+}
+
+.kerteriz-btn:hover .kerteriz-icon,
+.kerteriz-btn.is-selected .kerteriz-icon {
+  color: var(--white);
 }
 
 .quick-jump-row {
@@ -1373,8 +1418,8 @@ select {
 .news-popup-card {
   position: fixed;
   left: 20px;
-  bottom: 84px;
-  width: 332px;
+  bottom: 138px;
+  width: 320px;
   max-width: calc(100vw - 40px);
   background-color: var(--white);
   border: 2px solid var(--black);
@@ -1511,7 +1556,7 @@ select {
 .news-popup-minimized {
   position: fixed;
   left: 20px;
-  bottom: 84px;
+  bottom: 138px;
   z-index: 40;
   background-color: var(--white);
   border: 2px solid var(--black);
@@ -1544,5 +1589,118 @@ select {
   .news-popup-minimized {
     bottom: 16px;
     left: 16px;
+  }
+}
+
+/* ==========================================================================
+   6. SOL ÜST KOMPAKT HARİTA ÖLÇEĞİ + SÜRÜKLENEBİLİR HABER KARTI
+   ========================================================================== */
+
+/* Küre ve üstündeki ölçek kutusunu taşıyan alan */
+.globe-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.side-legend {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 6;
+  width: 168px;
+  background-color: var(--white);
+  border: 2px solid var(--black);
+  padding: 8px 10px 9px;
+  pointer-events: none;
+}
+
+.side-legend-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1.5px solid var(--black);
+}
+
+.side-legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.side-legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.side-legend-swatch {
+  width: 14px;
+  height: 12px;
+  border: 1px solid var(--black);
+  flex-shrink: 0;
+}
+
+/* Haber kartı: üst şerit sürükleme tutamağıdır */
+.news-drag-handle {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.news-popup-card.is-dragging,
+.news-popup-minimized.is-dragging {
+  opacity: 0.92;
+}
+
+.news-popup-card.is-dragging .news-drag-handle,
+.news-popup-minimized.is-dragging {
+  cursor: grabbing;
+}
+
+.news-drag-grip {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+.news-popup-minimized {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.news-open-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--swiss-red);
+  cursor: pointer;
+}
+
+/* Ölçek alttan kalktığı için haber kartı varsayılan konumu yeniden ayarlandı */
+.news-popup-card,
+.news-popup-minimized {
+  bottom: 96px;
+}
+
+@media (max-width: 1080px) {
+  .side-legend {
+    width: 150px;
+    top: 10px;
+    left: 10px;
   }
 }

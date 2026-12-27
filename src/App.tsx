@@ -18,8 +18,6 @@ type MainTab = 'atlas' | 'table' | 'games';
 
 const DEFAULT_TURKEY = resolveCountryClimate('792', 'Turkey', [35.0, 39.0]);
 
-const SIMPLE_SHORTCUTS = HOTSPOT_PRESETS.slice(0, 7);
-
 export function App() {
   const [activeTab, setActiveTab] = useState<MainTab>('atlas');
   const [countries, setCountries] = useState<CountryFeatureItem[]>([]);
@@ -184,44 +182,75 @@ export function App() {
               <div className="ticker-right text-red">{activeMilestone.badgeStatTr}</div>
             </div>
 
-            {/* 3B Dünya Küresi */}
-            {loadingGeo ? (
-              <div className="loading-box">Dünya haritası hazırlanıyor...</div>
-            ) : (
-              <Globe3D
-                countries={countries}
-                metric={metric}
-                scenario={scenario}
-                horizon={horizon}
-                selectedIso={selectedCountry.isoNumeric}
-                focusCoords={focusCoords}
-                onSelectCountry={(country) => setSelectedCountry(country)}
-              />
-            )}
+            {/* 3B Dünya Küresi + Sol Üstte Kompakt Harita Ölçeği */}
+            <div className="globe-area">
+              {loadingGeo ? (
+                <div className="loading-box">Dünya haritası hazırlanıyor...</div>
+              ) : (
+                <Globe3D
+                  countries={countries}
+                  metric={metric}
+                  scenario={scenario}
+                  horizon={horizon}
+                  selectedIso={selectedCountry.isoNumeric}
+                  focusCoords={focusCoords}
+                  onSelectCountry={(country) => setSelectedCountry(country)}
+                />
+              )}
 
-            {/* Sade Alt Renk Anahtarı ve 7 Ülke Kısayolu */}
-            <div className="unigrid-bottom-bar">
-              <div className="legend-flex">
-                <div className="legend-scale">
+              {/* Dikey, küçük ve okunaklı renk anahtarı */}
+              <div className="side-legend" aria-label="Harita renk anahtarı">
+                <div className="side-legend-title">{activeMetricMeta.titleTr}</div>
+                <ul className="side-legend-list">
                   {activeMetricMeta.bins.map((bin) => (
-                    <div key={bin.label} className="scale-item">
-                      <div className="scale-color" style={{ backgroundColor: bin.color }} />
+                    <li key={bin.label}>
+                      <span className="side-legend-swatch" style={{ backgroundColor: bin.color }} />
                       <span>{bin.label}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
+              </div>
+            </div>
 
-                <div className="quick-jump-inline">
-                  {SIMPLE_SHORTCUTS.map((spot) => (
-                    <button
-                      key={spot.id}
-                      type="button"
-                      className={`jump-link ${selectedCountry.isoNumeric === spot.isoNumeric ? 'is-selected' : ''}`}
-                      onClick={() => handleSelectHotspot(spot.isoNumeric, spot.coords)}
-                    >
-                      {spot.labelTr}
-                    </button>
-                  ))}
+            {/* Alt Kerteriz Odak Butonları */}
+            <div className="unigrid-bottom-bar">
+              <div className="bottom-bar-row">
+                <span className="bottom-row-label">KERTERİZ NOKTALARI</span>
+                <div className="kerteriz-btn-list">
+                  {HOTSPOT_PRESETS.map((spot) => {
+                    const isSelected = selectedCountry.isoNumeric === spot.isoNumeric;
+                    return (
+                      <button
+                        key={spot.id}
+                        type="button"
+                        className={`kerteriz-btn ${isSelected ? 'is-selected' : ''}`}
+                        onClick={() => handleSelectHotspot(spot.isoNumeric, spot.coords)}
+                      >
+                        <svg
+                          className="kerteriz-icon"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 16 16"
+                          aria-hidden="true"
+                        >
+                          <circle
+                            cx="8"
+                            cy="8"
+                            r="5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                          />
+                          <line x1="8" y1="0.5" x2="8" y2="4.5" stroke="currentColor" strokeWidth="1.8" />
+                          <line x1="8" y1="11.5" x2="8" y2="15.5" stroke="currentColor" strokeWidth="1.8" />
+                          <line x1="0.5" y1="8" x2="4.5" y2="8" stroke="currentColor" strokeWidth="1.8" />
+                          <line x1="11.5" y1="8" x2="15.5" y2="8" stroke="currentColor" strokeWidth="1.8" />
+                          <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+                        </svg>
+                        <span>{spot.labelTr}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
